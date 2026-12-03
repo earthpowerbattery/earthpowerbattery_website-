@@ -9,3 +9,4 @@
 - Product photos: `public/products/`, datasheets: `public/datasheets/`, logo: `public/brand/`.
 - To enable the app download buttons, set the real store URLs in `APP_LINKS` in `lib/site.ts`.
 - Contact and warranty-registration forms both post to `/api/contact`; mail is delivered to `CONTACT_TO` (default `contact@earthpowerbattery.com`).
+
