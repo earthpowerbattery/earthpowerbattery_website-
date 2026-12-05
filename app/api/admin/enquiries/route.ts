@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { getStorageMode, isValidStatus, listEnquiries } from '@/lib/enquiries'
+import { isValidEnquiryType } from '@/lib/enquiry-types'
 
 export const runtime = 'nodejs'
 
@@ -15,6 +16,7 @@ export async function GET(request: NextRequest) {
     const q = (url.searchParams.get('q') ?? '').trim().toLowerCase()
     const status = url.searchParams.get('status') ?? 'all'
     const businessType = (url.searchParams.get('businessType') ?? 'all').trim()
+    const type = url.searchParams.get('type') ?? 'all'
 
     const counts = {
       all: all.length,
@@ -25,10 +27,11 @@ export async function GET(request: NextRequest) {
     }
 
     const enquiries = all.filter((e) => {
+      if (isValidEnquiryType(type) && e.enquiryType !== type) return false
       if (status !== 'all' && isValidStatus(status) && e.status !== status) return false
       if (businessType !== 'all' && e.businessType.toLowerCase() !== businessType.toLowerCase()) return false
       if (q) {
-        const hay = `${e.name} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
+        const hay = `${e.name} ${e.businessName ?? ''} ${(e.productCategories ?? []).join(' ')} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true

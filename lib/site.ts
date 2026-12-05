@@ -40,5 +40,6 @@ export const NAV = [
   { name: 'App', href: '/app' },
   { name: 'Warranty', href: '/warranty' },
   { name: 'FAQ', href: '/faq' },
+  { name: 'Dealers', href: '/dealer' },
   { name: 'Contact', href: '/contact' },
 ] as const

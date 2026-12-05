@@ -19,3 +19,56 @@ export const APP_FEATURES = [
   'Warranty tracking and Over-The-Air (OTA) BMS firmware updates',
   'Optional QR / barcode scan on the battery pack casing for rapid pairing and warranty registration',
 ]
+
+/**
+ * Dealer page — "Why partner with Earth Power". Every point restates something the site
+ * already publishes (Home, Technology, Products/BESS catalogue, Warranty, FAQ, App pages).
+ * No margins, guarantees or commercial terms.
+ */
+export const DEALER_BENEFITS = [
+  {
+    t: 'One range for every customer',
+    d: 'Energy-storage batteries from 12.8 V to 51.2 V for home backup and solar, two-wheeler packs for electric scooters, high-voltage batteries and rack systems for commercial and industrial storage, and liquid-cooled BESS from 261 kWh to 5.016 MWh for C&I and utility projects.',
+    i: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+  },
+  {
+    t: 'Custom configurations',
+    d: 'Earth Power offers custom battery solutions tailored to your needs. Share the voltage, capacity and application for a customer project and our team will respond.',
+    i: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 5v4 M10 15v4',
+  },
+  {
+    t: 'LFP chemistry that is easy to recommend',
+    d: 'LiFePO₄ cells with no thermal-runaway risk and a non-toxic chemistry. The site lists 5000+ life cycles versus 500–1,000 for lead-acid, zero maintenance and faster charging (general LFP figures).',
+    i: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
+  },
+  {
+    t: 'Built for Indian conditions',
+    d: 'Every datasheet specifies an operating temperature of −20 °C to 60 °C, and the batteries are engineered for extreme Indian weather.',
+    i: 'M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z',
+  },
+  {
+    t: 'A smart BMS in every battery',
+    d: 'Bluetooth BMS on every model with fault alarms for overvoltage, undervoltage, overcurrent, short-circuit and high temperature. Active balancing on JK BMS and two-wheeler models, parallel communication for up to 15 batteries on EP25105ESS, EP51105ESS and EP51314ESS, and OTA firmware updates through the app.',
+    i: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
+  },
+  {
+    t: 'After-sales your customers can see',
+    d: 'The EarthPower customer app shows live voltage, current, state of charge, cell voltages and temperature, with safety alarms and preventative diagnostics for high temperature, deep discharge and cell imbalance.',
+    i: 'M7 2h10a1 1 0 011 1v18a1 1 0 01-1 1H7a1 1 0 01-1-1V3a1 1 0 011-1z M10 18h4 M9 12l2-3 2 4 2-2',
+  },
+  {
+    t: 'Warranty linked to your dealer code',
+    d: 'Earth Power batteries carry a manufacturer warranty governed by the written warranty document. Each registration records the battery serial, customer, date of sale, invoice photo and the selling dealer’s code.',
+    i: 'M6 3h9l4 4v14H6z M15 3v4h4 M9 13l2 2 4-4',
+  },
+  {
+    t: 'A Dealer App for daily operations',
+    d: 'Coming soon: register batteries and customers at the point of sale by scanning the serial and BMS QR codes, work offline with automatic sync, confirm incoming shipments and report missing or damaged stock, and receive shipment, warranty-approval and policy notifications.',
+    i: 'M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 19a2 2 0 100-4 2 2 0 000 4z M17 19a2 2 0 100-4 2 2 0 000 4z',
+  },
+  {
+    t: 'Sales material and direct support',
+    d: 'A downloadable datasheet for every model and a BESS catalogue (UL 9540 certified, UL 9540A tested, per catalogue). Expert consultation, responses to enquiries within 24 hours, and a facility at Narela, New Delhi you can visit Monday–Friday.',
+    i: 'M12 3v12 M7 10l5 5 5-5 M4 21h16',
+  },
+]

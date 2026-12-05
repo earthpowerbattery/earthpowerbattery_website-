@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { createEnquiry } from '@/lib/enquiries'
+import { CATEGORIES } from '@/data/products'
 
 export const runtime = 'nodejs'
 
 interface ContactData {
+  enquiryType?: string
   name: string
+  businessName?: string
   phone: string
   email: string
   city: string
   state: string
   businessType: string
+  productCategories?: unknown
   model?: string
   message: string
 }
+
+const CATEGORY_LABELS = new Set(CATEGORIES.map((c) => c.label))
 
 const esc = (v: string) =>
   String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
@@ -29,9 +35,22 @@ export async function POST(request: NextRequest) {
     const businessType = typeof data.businessType === 'string' ? data.businessType.trim() : ''
     const model = typeof data.model === 'string' ? data.model.trim() : ''
     const message = typeof data.message === 'string' ? data.message.trim() : ''
+    const isDealer = data.enquiryType === 'dealer'
+    const businessName = isDealer && typeof data.businessName === 'string' ? data.businessName.trim() : ''
+    const productCategories =
+      isDealer && Array.isArray(data.productCategories)
+        ? Array.from(new Set(data.productCategories.filter((c): c is string => typeof c === 'string' && CATEGORY_LABELS.has(c))))
+        : []
 
     if (!name || !phone || !email || !city || !state || !businessType || !message) {
       return NextResponse.json({ error: 'All required fields must be filled in.' }, { status: 400 })
+    }
+
+    if (isDealer && (!businessName || productCategories.length === 0)) {
+      return NextResponse.json(
+        { error: 'Please enter your business name and choose at least one product category.' },
+        { status: 400 },
+      )
     }
 
     const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i
@@ -46,13 +65,16 @@ export async function POST(request: NextRequest) {
 
     // Persist enquiry to DATABASE_URL (PostgreSQL) when configured, or local store otherwise
     const saved = await createEnquiry({
+      enquiryType: isDealer ? 'dealer' : 'contact',
       name,
+      businessName: businessName || undefined,
       phone,
       email,
       city,
       state,
       businessType,
-      model: model || undefined,
+      productCategories: productCategories.length ? productCategories : undefined,
+      model: isDealer ? undefined : model || undefined,
       message,
     })
 
@@ -70,18 +92,22 @@ export async function POST(request: NextRequest) {
           from: process.env.EMAIL_USER,
           replyTo: email,
           to: process.env.CONTACT_TO || 'contact@earthpowerbattery.com',
-          subject: model
-            ? `New Earth Power Enquiry (${businessType} · ${model}) from ${name}`
-            : `New Earth Power Enquiry (${businessType}) from ${name}`,
+          subject: isDealer
+            ? `New Dealer Enquiry (${businessName}, ${city}) from ${name}`
+            : model
+              ? `New Earth Power Enquiry (${businessType} · ${model}) from ${name}`
+              : `New Earth Power Enquiry (${businessType}) from ${name}`,
           html: `
-            <h2>New Contact Form Submission</h2>
+            <h2>${isDealer ? 'New Dealer Enquiry' : 'New Contact Form Submission'}</h2>
             <p><strong>Name:</strong> ${esc(name)}</p>
+            ${businessName ? `<p><strong>Business Name:</strong> ${esc(businessName)}</p>` : ''}
             <p><strong>Phone:</strong> ${esc(phone)}</p>
             <p><strong>Email:</strong> ${esc(email)}</p>
             <p><strong>City:</strong> ${esc(city)}</p>
             <p><strong>State:</strong> ${esc(state)}</p>
             <p><strong>Business Type:</strong> ${esc(businessType)}</p>
-            ${model ? `<p><strong>Model of Interest:</strong> ${esc(model)}</p>` : ''}
+            ${productCategories.length ? `<p><strong>Product Categories:</strong> ${esc(productCategories.join(', '))}</p>` : ''}
+            ${model && !isDealer ? `<p><strong>Model of Interest:</strong> ${esc(model)}</p>` : ''}
             <p><strong>Message:</strong></p>
             <p>${esc(message).split('\n').join('<br>')}</p>
             <br>

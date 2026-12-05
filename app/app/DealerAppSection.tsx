@@ -423,7 +423,7 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
             <div className="ps-support-card">
               <span className="ps-support-card-label">Dealer Inquiries</span>
               <span className="ps-support-card-val">
-                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                <Link href="/dealer#become-a-dealer">Become a dealer</Link>
               </span>
             </div>
 

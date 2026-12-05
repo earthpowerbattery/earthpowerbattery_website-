@@ -1003,3 +1003,10 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
 @media (max-width:420px){.wf-file{flex-wrap:wrap}.wf-file .btn{width:100%;justify-content:center}}
 .wf-file{position:relative}
 .fld .wf-file input.sr{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* dealer page — Become a Dealer form: product-category checkboxes */
+.dl-cats-fs{border:0;padding:0;margin:0}
+.dl-cats-fs legend{font-size:.84rem;font-weight:500;color:var(--tx-2);padding:0;margin-bottom:7px}
+.dl-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px}
+.dl-cats .chk2{grid-column:auto;align-items:center;cursor:pointer}
+.dl-cats .chk2 input{width:18px;height:18px;padding:0;margin:0;border:0}

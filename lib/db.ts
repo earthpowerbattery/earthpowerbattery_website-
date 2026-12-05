@@ -9,7 +9,7 @@ import { serverConfig } from './server-config'
  * battery_model, dealer) are only READ for validation.
  */
 
-const globalForDb = globalThis as unknown as { __epPool?: Pool; __epSchemaReady?: Promise<void> }
+const globalForDb = globalThis as unknown as { __epPool?: Pool; __epSchemaReady?: Promise<void>; __epSchemaSql?: string }
 
 export function getPool(): Pool {
   if (!serverConfig.databaseUrl) {
@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS website.contact_enquiries (
 );
 ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS city TEXT;
 ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS state TEXT;
+ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS enquiry_type TEXT NOT NULL DEFAULT 'contact';
+ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS business_name TEXT;
+ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS product_categories TEXT[];
 CREATE INDEX IF NOT EXISTS contact_enquiries_created_at_idx ON website.contact_enquiries (created_at DESC);
 
 CREATE TABLE IF NOT EXISTS website.warranty_registration (
@@ -78,9 +81,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS warranty_registration_one_pending_per_serial
   ON website.warranty_registration (UPPER(battery_serial)) WHERE status = 'pending';
 `
 
-/** Creates the website schema/tables once per server instance (idempotent). */
+/** Creates the website schema/tables once per server instance (idempotent); re-runs if the schema SQL changes. */
 export function ensureWebsiteSchema(): Promise<void> {
-  if (!globalForDb.__epSchemaReady) {
+  if (!globalForDb.__epSchemaReady || globalForDb.__epSchemaSql !== WEBSITE_SCHEMA_SQL) {
+    globalForDb.__epSchemaSql = WEBSITE_SCHEMA_SQL
     globalForDb.__epSchemaReady = getPool()
       .query(WEBSITE_SCHEMA_SQL)
       .then(() => undefined)

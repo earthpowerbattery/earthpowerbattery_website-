@@ -1,19 +1,25 @@
 import { randomUUID } from 'node:crypto'
-import { isValidStatus, type Enquiry, type EnquiryStatus } from './enquiry-types'
+import { isValidStatus, type Enquiry, type EnquiryStatus, type EnquiryType } from './enquiry-types'
 import { ensureWebsiteSchema, getPool } from './db'
 
-export type { Enquiry, EnquiryStatus }
+export type { Enquiry, EnquiryStatus, EnquiryType }
 export { ENQUIRY_STATUSES, isValidStatus } from './enquiry-types'
 
-/** Contact-form enquiries, stored in the Neon database (website.contact_enquiries). */
+/**
+ * Contact Us and Become a Dealer enquiries, stored in the Neon database
+ * (website.contact_enquiries) and told apart by enquiry_type.
+ */
 
 export interface CreateEnquiryInput {
+  enquiryType?: EnquiryType
   name: string
+  businessName?: string
   phone: string
   email: string
   city: string
   state: string
   businessType: string
+  productCategories?: string[]
   model?: string
   message: string
 }
@@ -25,7 +31,8 @@ export interface UpdateEnquiryInput {
 
 export const getStorageMode = (): 'postgres' => 'postgres'
 
-const COLUMNS = 'id, created_at, updated_at, name, phone, email, city, state, business_type, model, message, status, notes'
+const COLUMNS =
+  'id, created_at, updated_at, enquiry_type, name, business_name, phone, email, city, state, business_type, product_categories, model, message, status, notes'
 
 async function db() {
   await ensureWebsiteSchema()
@@ -37,12 +44,16 @@ function rowToEnquiry(r: Record<string, unknown>): Enquiry {
     id: String(r.id),
     createdAt: new Date(String(r.created_at)).toISOString(),
     updatedAt: new Date(String(r.updated_at)).toISOString(),
+    enquiryType: r.enquiry_type === 'dealer' ? 'dealer' : 'contact',
     name: String(r.name),
+    businessName: r.business_name ? String(r.business_name) : undefined,
     phone: String(r.phone),
     email: String(r.email),
     city: r.city ? String(r.city) : undefined,
     state: r.state ? String(r.state) : undefined,
     businessType: String(r.business_type),
+    productCategories:
+      Array.isArray(r.product_categories) && r.product_categories.length ? r.product_categories.map(String) : undefined,
     model: r.model ? String(r.model) : undefined,
     message: String(r.message),
     status: isValidStatus(r.status) ? r.status : 'new',
@@ -58,8 +69,9 @@ export async function listEnquiries(): Promise<Enquiry[]> {
 export async function createEnquiry(input: CreateEnquiryInput): Promise<Enquiry> {
   const now = new Date().toISOString()
   const { rows } = await (await db()).query(
-    `INSERT INTO website.contact_enquiries (id, created_at, updated_at, name, phone, email, city, state, business_type, model, message, status)
-     VALUES ($1, $2, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'new')
+    `INSERT INTO website.contact_enquiries
+       (id, created_at, updated_at, name, phone, email, city, state, business_type, model, message, status, enquiry_type, business_name, product_categories)
+     VALUES ($1, $2, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'new', $11, $12, $13)
      RETURNING ${COLUMNS}`,
     [
       randomUUID(),
@@ -72,6 +84,9 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<Enquiry>
       input.businessType.trim(),
       input.model?.trim() || null,
       input.message.trim(),
+      input.enquiryType ?? 'contact',
+      input.businessName?.trim() || null,
+      input.productCategories?.length ? input.productCategories : null,
     ],
   )
   return rowToEnquiry(rows[0])

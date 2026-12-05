@@ -4,7 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { CATEGORIES } from '@/data/products'
-import { ENQUIRY_STATUSES, type Enquiry, type EnquiryStatus } from '@/lib/enquiry-types'
+import { ENQUIRY_STATUSES, isDealerEnquiry, type Enquiry, type EnquiryStatus } from '@/lib/enquiry-types'
+
+type View = 'all' | 'contact' | 'dealer'
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'all', label: 'All Enquiries' },
+  { value: 'contact', label: 'Contact Us' },
+  { value: 'dealer', label: 'Dealer Enquiries' },
+]
+
+const inView = (e: Enquiry, v: View) => v === 'all' || (v === 'dealer') === isDealerEnquiry(e)
 
 interface Counts {
   all: number
@@ -48,8 +58,8 @@ export default function AdminPanel() {
   // Dashboard state
   const [loading, setLoading] = useState(false)
   const [enquiries, setEnquiries] = useState<Enquiry[]>([])
-  const [counts, setCounts] = useState<Counts>(EMPTY_COUNTS)
   const [storageMode, setStorageMode] = useState<'local' | 'postgres'>('local')
+  const [view, setView] = useState<View>('all')
   const [q, setQ] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | EnquiryStatus>('all')
   const [bizFilter, setBizFilter] = useState('all')
@@ -77,7 +87,6 @@ export default function AdminPanel() {
       }
       const list = Array.isArray(data?.enquiries) ? (data.enquiries as Enquiry[]) : []
       setEnquiries(list)
-      setCounts(data?.counts ?? EMPTY_COUNTS)
       setStorageMode(data?.storageMode === 'postgres' ? 'postgres' : 'local')
       setSelectedId((prev) => (prev && list.some((e) => e.id === prev) ? prev : list[0]?.id ?? null))
     } catch {
@@ -107,18 +116,26 @@ export default function AdminPanel() {
     }
   }, [loadEnquiries])
 
+  const viewEnquiries = useMemo(() => enquiries.filter((e) => inView(e, view)), [enquiries, view])
+
+  const counts = useMemo<Counts>(() => {
+    const c = { ...EMPTY_COUNTS, all: viewEnquiries.length }
+    viewEnquiries.forEach((e) => { c[e.status] += 1 })
+    return c
+  }, [viewEnquiries])
+
   const filteredEnquiries = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return enquiries.filter((e) => {
+    return viewEnquiries.filter((e) => {
       if (statusFilter !== 'all' && e.status !== statusFilter) return false
       if (bizFilter !== 'all' && e.businessType.toLowerCase() !== bizFilter.toLowerCase()) return false
       if (needle) {
-        const hay = `${e.name} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
+        const hay = `${e.name} ${e.businessName ?? ''} ${(e.productCategories ?? []).join(' ')} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
         if (!hay.includes(needle)) return false
       }
       return true
     })
-  }, [enquiries, q, statusFilter, bizFilter])
+  }, [viewEnquiries, q, statusFilter, bizFilter])
 
   const businessOptions = useMemo(() => {
     const set = new Set<string>(CATEGORIES.map((c) => c.label))
@@ -175,7 +192,6 @@ export default function AdminPanel() {
     await fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => {})
     setAuthenticated(false)
     setEnquiries([])
-    setCounts(EMPTY_COUNTS)
     setSelectedId(null)
   }
 
@@ -333,12 +349,12 @@ export default function AdminPanel() {
           <div className="wrap">
             <div className="adm-top">
               <div>
-                <h1>Contact Enquiries</h1>
+                <h1>{view === 'dealer' ? 'Dealer Enquiries' : view === 'contact' ? 'Contact Enquiries' : 'All Enquiries'}</h1>
                 <div className="adm-top-sub">
                   <span className="adm-pill">
                     {storageMode === 'postgres' ? 'PostgreSQL · website.contact_enquiries' : 'PostgreSQL'}
                   </span>
-                  <span>{enquiries.length} stored {enquiries.length === 1 ? 'enquiry' : 'enquiries'}</span>
+                  <span>{viewEnquiries.length} stored {viewEnquiries.length === 1 ? 'enquiry' : 'enquiries'}</span>
                 </div>
               </div>
               <div className="adm-top-acts">
@@ -349,6 +365,24 @@ export default function AdminPanel() {
                   Sign out
                 </button>
               </div>
+            </div>
+
+            <div className="adm-top-acts" role="tablist" aria-label="Enquiry type" style={{ marginBottom: 16 }}>
+              {VIEWS.map((v) => (
+                <button
+                  key={v.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === v.value}
+                  className={`btn btn-sm ${view === v.value ? 'btn-primary' : 'btn-outline'}`}
+                  onClick={() => {
+                    setView(v.value)
+                    setBizFilter('all')
+                  }}
+                >
+                  {v.label} ({enquiries.filter((e) => inView(e, v.value)).length})
+                </button>
+              ))}
             </div>
 
             <div className="adm-stats">
@@ -377,7 +411,7 @@ export default function AdminPanel() {
                 <input
                   id="adm-q"
                   type="search"
-                  placeholder="Search by name, email, phone, city, state, model, or message…"
+                  placeholder="Search by name, business, email, phone, city, state, model, or message…"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
@@ -404,8 +438,10 @@ export default function AdminPanel() {
 
             {filteredEnquiries.length === 0 ? (
               <div className="adm-empty">
-                {enquiries.length === 0
-                  ? 'No Contact Us enquiries yet. Submissions from the Contact page will appear here automatically.'
+                {viewEnquiries.length === 0
+                  ? view === 'dealer'
+                    ? 'No dealer enquiries yet. Submissions from the Become a Dealer form will appear here automatically.'
+                    : 'No enquiries yet. Submissions from the Contact and Dealer pages will appear here automatically.'
                   : 'No enquiries match your current search or filter criteria.'}
               </div>
             ) : (
@@ -419,15 +455,20 @@ export default function AdminPanel() {
                       onClick={() => setSelectedId(item.id)}
                     >
                       <div className="adm-item-head">
-                        <b>{item.name}</b>
+                        <b>
+                          {item.name}
+                          {item.businessName && <span style={{ fontWeight: 400 }}> · {item.businessName}</span>}
+                        </b>
                         <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
                       </div>
                       <div className="adm-item-meta">
-                        <span>{item.businessType}</span>
+                        <span>{isDealerEnquiry(item) ? 'Dealer Enquiry' : 'Contact Us'}</span>
+                        <span>· {item.businessType}</span>
                         {(item.city || item.state) && (
                           <span>· {[item.city, item.state].filter(Boolean).join(', ')}</span>
                         )}
                         {item.model && <span>· {item.model}</span>}
+                        {item.productCategories && <span>· {item.productCategories.join(', ')}</span>}
                         <span>· {formatDate(item.createdAt)}</span>
                       </div>
                       <p className="adm-item-msg">{item.message}</p>
@@ -443,12 +484,18 @@ export default function AdminPanel() {
                     </div>
 
                     <dl className="adm-detail-dl">
+                      <div><dt>Enquiry Type</dt><dd>{isDealerEnquiry(selected) ? 'Dealer Enquiry' : 'Contact Us'}</dd></div>
+                      {selected.businessName && <div><dt>Business Name</dt><dd>{selected.businessName}</dd></div>}
                       <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
                       <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
                       <div><dt>City</dt><dd>{selected.city || 'Not specified'}</dd></div>
                       <div><dt>State</dt><dd>{selected.state || 'Not specified'}</dd></div>
                       <div><dt>Business Type</dt><dd>{selected.businessType}</dd></div>
-                      <div><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
+                      {isDealerEnquiry(selected) ? (
+                        <div><dt>Product Categories</dt><dd>{selected.productCategories?.join(', ') || 'Not specified'}</dd></div>
+                      ) : (
+                        <div><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
+                      )}
                       <div><dt>Submitted</dt><dd>{formatDate(selected.createdAt)}</dd></div>
                       <div><dt>Updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
                     </dl>
