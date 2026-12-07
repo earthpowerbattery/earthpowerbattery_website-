@@ -1623,6 +1623,8 @@
 }
 @media (max-width: 768px) {
   .ps-qr-hero { flex-direction: column; text-align: center; }
+  /* the 220px flex-basis above is a width; in a column it would become a height */
+  .ps-qr-hero > h3, .ps-qr-hero > p, .ps-qr-hero > a { flex: 0 0 auto; }
   .ps-qr-hero .ps-qr-image { width: min(180px, 100%); height: auto; aspect-ratio: 1; }
 }
 

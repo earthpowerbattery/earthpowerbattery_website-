@@ -719,6 +719,15 @@
   }
 }
 
+/* iOS zooms the page when a focused field's text is smaller than 16px */
+@media (max-width: 1024px) {
+  .adm-shell input,
+  .adm-shell select,
+  .adm-shell textarea {
+    font-size: 16px;
+  }
+}
+
 /* Status badge colours (class is built dynamically: `s-${status}`) */
 .adm-badge.s-new { background: rgba(0, 212, 255, 0.12); border-color: rgba(0, 212, 255, 0.35); color: #7fe6ff; }
 .adm-badge.s-in_progress { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.35); color: #fde68a; }

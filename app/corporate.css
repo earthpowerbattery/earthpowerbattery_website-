@@ -495,7 +495,10 @@ html:not(.js) .rv{opacity:1;transform:none}
 /* ---------- top contact strip ---------- */
 .util .wrap{height:auto;min-height:40px;padding:7px 0;flex-wrap:wrap;gap:6px 24px}
 .util .l{gap:6px 26px;flex-wrap:wrap}
-.util a,.util .r span,.util .l>span{display:inline-flex;align-items:center;gap:8px}
+.util a,.util .r span,.util-set>span{display:inline-flex;align-items:center;gap:8px}
+/* the wrapper only matters on phones; wider screens lay the items out directly in .l */
+.util-set{display:contents}
+.util-copy{display:none}
 .util svg{width:14px;height:14px;stroke:var(--signal);fill:none;stroke-width:1.8;flex:none}
 .util .r{display:block}
 .menu a{padding:8px 11px;font-size:.92rem}
@@ -512,7 +515,31 @@ html:not(.js) .rv{opacity:1;transform:none}
   .mnav .btn{margin-top:24px;width:100%;justify-content:center}
 }
 @media (max-width:1100px){.util .r{display:none}}
-@media (max-width:640px){.util .wrap{padding:6px 0;gap:4px 14px;font-size:.74rem}.util .l{gap:4px 14px}.util .l a:last-child{display:inline-flex}.util .addr-full{display:none}.util .addr-short{display:inline}.util a,.util .l>span{max-width:100%;overflow-wrap:anywhere}}
+/* phones and tablets: one row that scrolls as a ticker instead of wrapping */
+@media (max-width:1100px){
+  .util .wrap{width:100%;padding:6px 0;flex-wrap:nowrap;justify-content:flex-start;overflow:hidden}
+  .util .l{flex:none;flex-wrap:nowrap;gap:0;width:max-content;animation:util-ticker 18s linear infinite}
+  .util-set,.util-copy{display:flex;flex:none;justify-content:space-around;gap:28px;min-width:100vw;padding-right:28px;white-space:nowrap}
+  /* pause while touched or hovered so the links are easy to tap */
+  .util .wrap:hover .l,.util .wrap:active .l{animation-play-state:paused}
+  /* keyboard users: stop, and let the focused link scroll into view */
+  .util .wrap:has(:focus-visible){overflow-x:auto}
+  .util .wrap:has(:focus-visible) .l{animation:none}
+}
+@keyframes util-ticker{to{transform:translateX(-50%)}}
+/* wider screens travel further per loop, so give them longer to keep a similar pace */
+@media (min-width:641px) and (max-width:1100px){.util .l{animation-duration:28s}}
+@media (max-width:640px){
+  .util .wrap{font-size:.74rem}
+  .util .addr-full{display:none}
+  .util .addr-short{display:inline}
+}
+/* no motion wanted: one swipeable row */
+@media (max-width:1100px) and (prefers-reduced-motion:reduce){
+  .util .wrap{overflow-x:auto}
+  .util-copy{display:none}
+  .util-set{padding:0 16px}
+}
 @media (min-width:641px){.util .addr-short{display:none}}
 
 /* ---------- inner page hero ---------- */
@@ -1010,3 +1037,26 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
 .dl-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px}
 .dl-cats .chk2{grid-column:auto;align-items:center;cursor:pointer}
 .dl-cats .chk2 input{width:18px;height:18px;padding:0;margin:0;border:0}
+
+/* ---------- small-screen layout fixes ---------- */
+/* hero stats: 3 + 2 on tablets, matching the divider rules for that layout */
+@media (min-width:641px) and (max-width:1200px){
+  .hero .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* hero 3D model: keep the canvas clear of the model caption */
+@media (max-width:960px){.hero3d .h3-canvas{bottom:84px}}
+@media (max-width:480px){
+  .hero3d{aspect-ratio:1/1.26}
+  .hero3d .h3-canvas{bottom:128px}
+}
+/* warranty: "Required" stays on the right; upload label is readable in full */
+@media (max-width:640px){
+  .need li{flex-wrap:nowrap}
+  .need li span{flex:none}
+}
+@media (max-width:420px){.wf-file-body b{white-space:normal}}
+/* larger touch areas for the top bar and footer links */
+@media (max-width:640px){
+  .util .l a{min-height:28px}
+  .fbot div a{display:inline-flex;align-items:center;min-height:34px}
+}
