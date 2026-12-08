@@ -171,15 +171,7 @@ export default function HomePage() {
 
             <Reveal className="app-showcase-wrap">
               <div className="app-showcase-glow" />
-              <div className="app-float-badge top-left">
-                <span className="app-float-pulse" />
-                <span><b>78% SOC</b> · 0.6 kW Discharging</span>
-              </div>
               <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Battery App Live Telemetry Dashboard" />
-              <div className="app-float-badge bottom-right">
-                <span className="mono" style={{ color: 'var(--signal)', fontSize: '0.74rem' }}>BLE 4.2+</span>
-                <span><b>Cell Series</b> · Diagnostics</span>
-              </div>
             </Reveal>
           </div>
         </div>
