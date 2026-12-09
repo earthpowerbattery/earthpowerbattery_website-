@@ -49,7 +49,14 @@ ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS state TEXT;
 ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS enquiry_type TEXT NOT NULL DEFAULT 'contact';
 ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS business_name TEXT;
 ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS product_categories TEXT[];
+ALTER TABLE website.contact_enquiries ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS contact_enquiries_created_at_idx ON website.contact_enquiries (created_at DESC);
+CREATE INDEX IF NOT EXISTS contact_enquiries_live_page_idx
+  ON website.contact_enquiries (created_at DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS contact_enquiries_live_type_page_idx
+  ON website.contact_enquiries (enquiry_type, created_at DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS contact_enquiries_trash_idx
+  ON website.contact_enquiries (deleted_at) WHERE deleted_at IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS website.warranty_registration (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isAdminAuthenticated } from '@/lib/admin-auth'
-import { deleteEnquiry, isValidStatus, updateEnquiry } from '@/lib/enquiries'
+import { isValidStatus, trashEnquiries, updateEnquiry } from '@/lib/enquiries'
 
 export const runtime = 'nodejs'
 
@@ -42,12 +42,13 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  // Moves the enquiry to the trash; permanent deletion goes through the bulk 'purge' action.
   try {
-    const ok = await deleteEnquiry(params.id)
-    if (!ok) {
+    const moved = await trashEnquiries([params.id])
+    if (!moved) {
       return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 })
     }
-    return NextResponse.json({ deleted: true, id: params.id })
+    return NextResponse.json({ trashed: true, id: params.id })
   } catch (error) {
     console.error('Admin enquiry DELETE error:', error)
     return NextResponse.json({ error: 'Failed to delete enquiry.' }, { status: 500 })

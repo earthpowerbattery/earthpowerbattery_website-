@@ -1,52 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isAdminAuthenticated } from '@/lib/admin-auth'
-import { getStorageMode, isValidStatus, listEnquiries } from '@/lib/enquiries'
-import { isValidEnquiryType } from '@/lib/enquiry-types'
+import {
+  countEnquiries,
+  filtersFromSearchParams,
+  getEnquirySummary,
+  listBusinessTypes,
+  listEnquiryPage,
+} from '@/lib/enquiries'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
+/**
+ * GET ?view=all|contact|dealer|trash&status=&businessType=&q=&cursor=&limit=
+ * Returns one page. The first page (no cursor) also carries the total match count,
+ * per-view counts and the business-type filter options.
+ */
 export async function GET(request: NextRequest) {
   if (!isAdminAuthenticated(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
-    const all = await listEnquiries()
-    const url = request.nextUrl
-    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase()
-    const status = url.searchParams.get('status') ?? 'all'
-    const businessType = (url.searchParams.get('businessType') ?? 'all').trim()
-    const type = url.searchParams.get('type') ?? 'all'
+    const sp = request.nextUrl.searchParams
+    const filters = filtersFromSearchParams(sp)
+    const cursor = sp.get('cursor')
+    const limit = Number(sp.get('limit') ?? 50)
 
-    const counts = {
-      all: all.length,
-      new: all.filter((e) => e.status === 'new').length,
-      in_progress: all.filter((e) => e.status === 'in_progress').length,
-      resolved: all.filter((e) => e.status === 'resolved').length,
-      archived: all.filter((e) => e.status === 'archived').length,
+    if (cursor) {
+      const page = await listEnquiryPage(filters, limit, cursor)
+      return NextResponse.json(page)
     }
 
-    const enquiries = all.filter((e) => {
-      if (isValidEnquiryType(type) && e.enquiryType !== type) return false
-      if (status !== 'all' && isValidStatus(status) && e.status !== status) return false
-      if (businessType !== 'all' && e.businessType.toLowerCase() !== businessType.toLowerCase()) return false
-      if (q) {
-        const hay = `${e.name} ${e.businessName ?? ''} ${(e.productCategories ?? []).join(' ')} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
-        if (!hay.includes(q)) return false
-      }
-      return true
-    })
-
-    return NextResponse.json({
-      enquiries,
-      counts,
-      storageMode: getStorageMode(),
-    })
+    const [page, total, summary, businessTypes] = await Promise.all([
+      listEnquiryPage(filters, limit),
+      countEnquiries(filters),
+      getEnquirySummary(),
+      listBusinessTypes(),
+    ])
+    return NextResponse.json({ ...page, total, ...summary, businessTypes })
   } catch (error) {
     console.error('Admin enquiries GET error:', error)
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to load enquiries.' },
-      { status: 500 },
-    )
+    return NextResponse.json({ error: 'Failed to load enquiries.' }, { status: 500 })
   }
 }

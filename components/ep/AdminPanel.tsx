@@ -2,22 +2,42 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, Check, Database, Eye, EyeOff, Inbox, Layers, Lock, LogOut, Mail,
-  MapPin, MessageCircle, Package, Phone, RefreshCw, Search, Store, Trash2, X, type LucideIcon,
+  ArrowLeft, ArrowRight, ArrowUp, Check, Download, Eye, EyeOff, Inbox, Layers, Lock, LogOut, Mail,
+  MapPin, MessageCircle, Minus, Package, Phone, RefreshCw, RotateCcw, Search, Store, Trash2, X,
+  type LucideIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { CATEGORIES } from '@/data/products'
-import { ENQUIRY_STATUSES, isDealerEnquiry, type Enquiry, type EnquiryStatus } from '@/lib/enquiry-types'
+import { csvFilename, enquiriesToCsv } from '@/lib/enquiry-csv'
+import {
+  emptyEnquiryCounts,
+  ENQUIRY_STATUSES,
+  isDealerEnquiry,
+  TRASH_RETENTION_DAYS,
+  type BulkAction,
+  type Enquiry,
+  type EnquiryCounts,
+  type EnquiryStatus,
+  type EnquiryView,
+  type StatusCounts,
+} from '@/lib/enquiry-types'
 
-type View = 'all' | 'contact' | 'dealer'
+type InboxView = Exclude<EnquiryView, 'trash'>
 
-const VIEWS: { value: View; label: string; icon: LucideIcon }[] = [
+const VIEWS: { value: InboxView; label: string; icon: LucideIcon }[] = [
   { value: 'all', label: 'All Enquiries', icon: Layers },
   { value: 'contact', label: 'Contact Us', icon: Mail },
   { value: 'dealer', label: 'Dealer Enquiries', icon: Store },
 ]
 
-const STAT_CARDS: ['all' | EnquiryStatus, string][] = [
+const VIEW_TITLES: Record<EnquiryView, string> = {
+  all: 'All Enquiries',
+  contact: 'Contact Us',
+  dealer: 'Dealer Enquiries',
+  trash: 'Trash',
+}
+
+const STAT_CARDS: [keyof StatusCounts, string][] = [
   ['all', 'Total'],
   ['new', 'New'],
   ['in_progress', 'In Progress'],
@@ -25,12 +45,23 @@ const STAT_CARDS: ['all' | EnquiryStatus, string][] = [
   ['archived', 'Archived'],
 ]
 
+const STATUS_LABELS: Record<EnquiryStatus, string> = {
+  new: 'New',
+  in_progress: 'In Progress',
+  resolved: 'Resolved',
+  archived: 'Archived',
+}
+
+const PAGE_SIZE = 50
+const POLL_MS = 30_000
+const DAY_MS = 86_400_000
+
 function initials(name: string) {
   const p = name.trim().split(/\s+/).filter(Boolean)
   return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase()
 }
 
-function timeAgo(iso: string) {
+function timeAgo(iso: string | number) {
   const t = new Date(iso).getTime()
   if (Number.isNaN(t)) return ''
   const s = Math.max(0, (Date.now() - t) / 1000)
@@ -41,40 +72,42 @@ function timeAgo(iso: string) {
   return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(t))
 }
 
+function formatDate(iso: string | number) {
+  try {
+    return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+  } catch {
+    return String(iso)
+  }
+}
+
 function whatsappLink(phone: string) {
   let d = phone.replace(/\D/g, '')
   if (d.length === 10) d = '91' + d
   return `https://wa.me/${d}`
 }
 
-const inView = (e: Enquiry, v: View) => v === 'all' || (v === 'dealer') === isDealerEnquiry(e)
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-interface Counts {
-  all: number
-  new: number
-  in_progress: number
-  resolved: number
-  archived: number
+const isCompactLayout = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-const EMPTY_COUNTS: Counts = { all: 0, new: 0, in_progress: 0, resolved: 0, archived: 0 }
-
-const STATUS_LABELS: Record<EnquiryStatus, string> = {
-  new: 'New',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
-  archived: 'Archived',
-}
-
-function formatDate(iso: string) {
-  try {
-    return new Intl.DateTimeFormat('en-IN', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(iso))
-  } catch {
-    return iso
-  }
+/** Visual checkbox used by the row picker and the select-all control. */
+function CheckMark({ state }: { state: boolean | 'mixed' }) {
+  return (
+    <span className={`adm-checkbox${state ? ' on' : ''}`} aria-hidden="true">
+      {state === 'mixed' ? <Minus size={12} strokeWidth={3} /> : state ? <Check size={12} strokeWidth={3} /> : null}
+    </span>
+  )
 }
 
 export default function AdminPanel() {
@@ -88,48 +121,157 @@ export default function AdminPanel() {
   const [signingIn, setSigningIn] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
 
-  // Dashboard state
-  const [loading, setLoading] = useState(false)
+  // List state (server-paginated)
   const [enquiries, setEnquiries] = useState<Enquiry[]>([])
-  const [storageMode, setStorageMode] = useState<'local' | 'postgres'>('local')
-  const [view, setView] = useState<View>('all')
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [total, setTotal] = useState(0)
+  const [counts, setCounts] = useState<EnquiryCounts>(emptyEnquiryCounts)
+  const [businessTypes, setBusinessTypes] = useState<string[]>([])
+  const [loading, setLoading] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [exporting, setExporting] = useState(false)
+
+  // Filters
+  const [view, setView] = useState<EnquiryView>('all')
+  const [qInput, setQInput] = useState('')
   const [q, setQ] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | EnquiryStatus>('all')
   const [bizFilter, setBizFilter] = useState('all')
+
+  // Selection
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [checked, setChecked] = useState<Set<string>>(() => new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [bulkConfirmPurge, setBulkConfirmPurge] = useState(false)
+
+  // Live updates
+  const [unseen, setUnseen] = useState(0)
+  const [lastSync, setLastSync] = useState<number | null>(null)
 
   // Detail edit state
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('new')
   const [editNotes, setEditNotes] = useState('')
   const [saving, setSaving] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [confirmPurge, setConfirmPurge] = useState(false)
+  const [busyItem, setBusyItem] = useState(false)
 
-  const loadEnquiries = useCallback(async () => {
+  const reqRef = useRef(0)
+  const latestRef = useRef<string | null>(null)
+  const loadingMoreRef = useRef(false)
+  const lastPollRef = useRef(0)
+  const lastPickRef = useRef<number | null>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const baseTitleRef = useRef<string | null>(null)
+
+  const inTrash = view === 'trash'
+
+  const filterQuery = useMemo(() => {
+    const p = new URLSearchParams({ view })
+    if (statusFilter !== 'all') p.set('status', statusFilter)
+    if (bizFilter !== 'all') p.set('businessType', bizFilter)
+    if (q) p.set('q', q)
+    return p.toString()
+  }, [view, statusFilter, bizFilter, q])
+
+  const handleUnauthorized = useCallback(() => {
+    setAuthenticated(false)
+    setEnquiries([])
+    setSelectedId(null)
+    setMobileOpen(false)
+    toast.error('Your session has expired. Please sign in again.', { id: 'adm-session' })
+  }, [])
+
+  const loadFresh = useCallback(async () => {
+    const id = ++reqRef.current
     setLoading(true)
     try {
-      const res = await fetch('/api/admin/enquiries', { cache: 'no-store' })
-      if (res.status === 401) {
-        setAuthenticated(false)
-        return
-      }
+      const res = await fetch(`/api/admin/enquiries?${filterQuery}&limit=${PAGE_SIZE}`, { cache: 'no-store' })
+      if (res.status === 401) return handleUnauthorized()
       const data = await res.json().catch(() => null)
-      if (!res.ok) {
+      if (id !== reqRef.current) return
+      if (!res.ok || !data) {
         toast.error(data?.error || 'Could not load enquiries.')
         return
       }
-      const list = Array.isArray(data?.enquiries) ? (data.enquiries as Enquiry[]) : []
-      setEnquiries(list)
-      setStorageMode(data?.storageMode === 'postgres' ? 'postgres' : 'local')
-      setSelectedId((prev) => (prev && list.some((e) => e.id === prev) ? prev : list[0]?.id ?? null))
+      setEnquiries(Array.isArray(data.enquiries) ? data.enquiries : [])
+      setNextCursor(data.nextCursor ?? null)
+      setTotal(Number(data.total) || 0)
+      setCounts(data.counts ?? emptyEnquiryCounts())
+      setBusinessTypes(Array.isArray(data.businessTypes) ? data.businessTypes : [])
+      latestRef.current = data.latestCreatedAt ?? null
+      setUnseen(0)
+      setLastSync(Date.now())
+      setLoaded(true)
     } catch {
-      toast.error('Failed to connect to enquiries endpoint.')
+      if (id === reqRef.current) toast.error('Failed to connect to the enquiries service.')
     } finally {
-      setLoading(false)
+      if (id === reqRef.current) setLoading(false)
     }
-  }, [])
+  }, [filterQuery, handleUnauthorized])
 
+  const loadMore = useCallback(async () => {
+    if (!nextCursor || loadingMoreRef.current) return
+    const id = reqRef.current
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    try {
+      const res = await fetch(
+        `/api/admin/enquiries?${filterQuery}&limit=${PAGE_SIZE}&cursor=${encodeURIComponent(nextCursor)}`,
+        { cache: 'no-store' },
+      )
+      if (res.status === 401) return handleUnauthorized()
+      const data = await res.json().catch(() => null)
+      if (id !== reqRef.current) return
+      if (!res.ok || !data) {
+        toast.error(data?.error || 'Could not load more enquiries.')
+        return
+      }
+      const more: Enquiry[] = Array.isArray(data.enquiries) ? data.enquiries : []
+      setEnquiries((prev) => {
+        const seen = new Set(prev.map((e) => e.id))
+        return [...prev, ...more.filter((e) => !seen.has(e.id))]
+      })
+      setNextCursor(data.nextCursor ?? null)
+    } catch {
+      toast.error('Network error while loading more.')
+    } finally {
+      loadingMoreRef.current = false
+      setLoadingMore(false)
+    }
+  }, [nextCursor, filterQuery, handleUnauthorized])
+
+  const loadMoreRef = useRef(loadMore)
+  loadMoreRef.current = loadMore
+
+  const poll = useCallback(async () => {
+    if (Date.now() - lastPollRef.current < 5000) return
+    lastPollRef.current = Date.now()
+    try {
+      const since = latestRef.current
+      const res = await fetch(`/api/admin/enquiries/summary${since ? `?since=${encodeURIComponent(since)}` : ''}`, {
+        cache: 'no-store',
+      })
+      if (res.status === 401) return handleUnauthorized()
+      if (!res.ok) return
+      const data = await res.json()
+      const c: EnquiryCounts = data.counts ?? emptyEnquiryCounts()
+      setCounts(c)
+      setUnseen(since ? Number(data.newSince) || 0 : data.latestCreatedAt ? c.all.all : 0)
+      setLastSync(Date.now())
+    } catch {
+      /* offline: the next tick retries */
+    }
+  }, [handleUnauthorized])
+
+  const refreshCounts = useCallback(() => {
+    lastPollRef.current = 0
+    void poll()
+  }, [poll])
+
+  // Session check on mount
   useEffect(() => {
     let live = true
     fetch('/api/admin/auth', { cache: 'no-store' })
@@ -137,9 +279,7 @@ export default function AdminPanel() {
       .then((d: { authenticated?: boolean; configured?: boolean }) => {
         if (!live) return
         setConfigured(d.configured !== false)
-        const isAuth = Boolean(d.authenticated)
-        setAuthenticated(isAuth)
-        if (isAuth) void loadEnquiries()
+        setAuthenticated(Boolean(d.authenticated))
       })
       .catch(() => {})
       .finally(() => {
@@ -148,52 +288,307 @@ export default function AdminPanel() {
     return () => {
       live = false
     }
-  }, [loadEnquiries])
+  }, [])
 
-  const viewEnquiries = useMemo(() => enquiries.filter((e) => inView(e, view)), [enquiries, view])
+  // Debounce the search box
+  useEffect(() => {
+    const t = setTimeout(() => setQ(qInput.trim()), 300)
+    return () => clearTimeout(t)
+  }, [qInput])
 
-  const counts = useMemo<Counts>(() => {
-    const c = { ...EMPTY_COUNTS, all: viewEnquiries.length }
-    viewEnquiries.forEach((e) => { c[e.status] += 1 })
-    return c
-  }, [viewEnquiries])
+  // (Re)load the first page whenever the filters change
+  useEffect(() => {
+    if (!authenticated) return
+    setChecked(new Set())
+    setBulkConfirmPurge(false)
+    lastPickRef.current = null
+    void loadFresh()
+  }, [authenticated, loadFresh])
 
-  const filteredEnquiries = useMemo(() => {
-    const needle = q.trim().toLowerCase()
-    return viewEnquiries.filter((e) => {
-      if (statusFilter !== 'all' && e.status !== statusFilter) return false
-      if (bizFilter !== 'all' && e.businessType.toLowerCase() !== bizFilter.toLowerCase()) return false
-      if (needle) {
-        const hay = `${e.name} ${e.businessName ?? ''} ${(e.productCategories ?? []).join(' ')} ${e.email} ${e.phone} ${e.city ?? ''} ${e.state ?? ''} ${e.businessType} ${e.model ?? ''} ${e.message} ${e.notes ?? ''}`.toLowerCase()
-        if (!hay.includes(needle)) return false
+  // Live updates: poll while the tab is visible, and right away when it regains focus
+  useEffect(() => {
+    if (!authenticated) return
+    const onWake = () => {
+      if (document.visibilityState === 'visible') void poll()
+    }
+    const iv = setInterval(onWake, POLL_MS)
+    document.addEventListener('visibilitychange', onWake)
+    window.addEventListener('focus', onWake)
+    return () => {
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', onWake)
+      window.removeEventListener('focus', onWake)
+    }
+  }, [authenticated, poll])
+
+  // Unread count in the browser tab title
+  useEffect(() => {
+    if (baseTitleRef.current === null) baseTitleRef.current = document.title
+    const base = baseTitleRef.current
+    document.title = authenticated && unseen > 0 ? `(${unseen}) ${base}` : base
+  }, [authenticated, unseen])
+
+  // An empty inbox has no list to show the "new enquiries" notice above, so just load them.
+  useEffect(() => {
+    if (unseen > 0 && loaded && !loading && enquiries.length === 0 && view !== 'trash') void loadFresh()
+  }, [unseen, loaded, loading, enquiries.length, view, loadFresh])
+
+  useEffect(() => {
+    return () => {
+      if (baseTitleRef.current !== null) document.title = baseTitleRef.current
+    }
+  }, [])
+
+  // Infinite scroll
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !nextCursor) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) void loadMoreRef.current()
+    }, { rootMargin: '480px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [nextCursor, enquiries.length])
+
+  const selected = useMemo(
+    () => enquiries.find((e) => e.id === selectedId) ?? enquiries[0] ?? null,
+    [enquiries, selectedId],
+  )
+
+  // Reset the editor only when the server's values change, so a background refresh never wipes typing.
+  const selId = selected?.id
+  const selStatus = selected?.status
+  const selNotes = selected?.notes
+  useEffect(() => {
+    if (!selId) return
+    setEditStatus(selStatus ?? 'new')
+    setEditNotes(selNotes ?? '')
+    setConfirmPurge(false)
+  }, [selId, selStatus, selNotes])
+
+  // Mobile detail sheet: lock page scroll behind it
+  useEffect(() => {
+    if (!mobileOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileOpen])
+
+  // Keyboard: "/" focuses search, Escape closes the sheet or clears the selection
+  useEffect(() => {
+    if (!authenticated) return
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault()
+        searchRef.current?.focus()
+      } else if (e.key === 'Escape') {
+        if (mobileOpen) setMobileOpen(false)
+        else if (!typing && checked.size) setChecked(new Set())
       }
-      return true
-    })
-  }, [viewEnquiries, q, statusFilter, bizFilter])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [authenticated, mobileOpen, checked.size])
 
   const businessOptions = useMemo(() => {
     const set = new Set<string>(CATEGORIES.map((c) => c.label))
-    enquiries.forEach((e) => {
-      if (e.businessType) set.add(e.businessType)
-    })
+    businessTypes.forEach((b) => set.add(b))
+    if (bizFilter !== 'all') set.add(bizFilter)
     return Array.from(set)
-  }, [enquiries])
+  }, [businessTypes, bizFilter])
 
-  const selected = useMemo(
-    () => filteredEnquiries.find((e) => e.id === selectedId) ?? filteredEnquiries[0] ?? null,
-    [filteredEnquiries, selectedId],
-  )
-
-  const hasFilters = q !== '' || statusFilter !== 'all' || bizFilter !== 'all'
+  const viewCounts: StatusCounts = inTrash ? { ...counts.all, all: counts.trash } : counts[view as InboxView]
+  const hasFilters = qInput !== '' || statusFilter !== 'all' || bizFilter !== 'all'
   const dirty = selected ? editStatus !== selected.status || editNotes !== (selected.notes ?? '') : false
+  const checkedList = enquiries.filter((e) => checked.has(e.id))
+  const allChecked = enquiries.length > 0 && checkedList.length === enquiries.length
+  const selectAllState: boolean | 'mixed' = allChecked ? true : checked.size ? 'mixed' : false
 
-  useEffect(() => {
-    if (selected) {
-      setEditStatus(selected.status)
-      setEditNotes(selected.notes ?? '')
-      setConfirmDelete(false)
+  const clearFilters = () => {
+    setQInput('')
+    setQ('')
+    setStatusFilter('all')
+    setBizFilter('all')
+  }
+
+  const changeView = (v: EnquiryView) => {
+    setView(v)
+    setBizFilter('all')
+    setStatusFilter('all')
+    setSelectedId(null)
+    setMobileOpen(false)
+  }
+
+  const openItem = (id: string) => {
+    setSelectedId(id)
+    if (isCompactLayout()) setMobileOpen(true)
+  }
+
+  const toggleChecked = (index: number, range: boolean) => {
+    const id = enquiries[index]?.id
+    if (!id) return
+    setChecked((prev) => {
+      const next = new Set(prev)
+      const on = !prev.has(id)
+      const anchor = lastPickRef.current
+      if (range && anchor !== null && anchor !== index) {
+        const [a, b] = anchor < index ? [anchor, index] : [index, anchor]
+        for (let i = a; i <= b; i++) {
+          const rid = enquiries[i]?.id
+          if (rid) on ? next.add(rid) : next.delete(rid)
+        }
+      } else {
+        on ? next.add(id) : next.delete(id)
+      }
+      return next
+    })
+    lastPickRef.current = index
+    setBulkConfirmPurge(false)
+  }
+
+  const toggleAll = () => {
+    setChecked(allChecked ? new Set() : new Set(enquiries.map((e) => e.id)))
+    setBulkConfirmPurge(false)
+  }
+
+  /** Drops enquiries from the loaded list and moves the selection to a neighbour. */
+  const removeLocal = (ids: string[]) => {
+    const gone = new Set(ids)
+    if (selected && gone.has(selected.id)) {
+      const idx = enquiries.findIndex((e) => e.id === selected.id)
+      const next =
+        enquiries.slice(idx + 1).find((e) => !gone.has(e.id)) ??
+        enquiries.slice(0, Math.max(0, idx)).reverse().find((e) => !gone.has(e.id))
+      setSelectedId(next?.id ?? null)
+      setMobileOpen(false)
     }
-  }, [selected])
+    const remaining = enquiries.filter((e) => !gone.has(e.id))
+    setTotal((t) => Math.max(0, t - (enquiries.length - remaining.length)))
+    setEnquiries(remaining)
+    setChecked((prev) => {
+      const next = new Set(prev)
+      ids.forEach((id) => next.delete(id))
+      return next
+    })
+  }
+
+  const runBulk = async (action: BulkAction, ids: string[], status?: EnquiryStatus): Promise<number | null> => {
+    setBulkBusy(true)
+    try {
+      const res = await fetch('/api/admin/enquiries/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ids, status }),
+      })
+      if (res.status === 401) {
+        handleUnauthorized()
+        return null
+      }
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        toast.error(data?.error || 'That action could not be completed.')
+        return null
+      }
+      return Number(data?.affected) || 0
+    } catch {
+      toast.error('Network error. Please try again.')
+      return null
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  const undoTrash = async (ids: string[]) => {
+    const n = await runBulk('restore', ids)
+    if (n === null) return
+    toast.success(`Restored ${plural(n, 'enquiry', 'enquiries')}.`)
+    void loadFresh()
+  }
+
+  const trashWithUndo = async (ids: string[]) => {
+    const n = await runBulk('trash', ids)
+    if (n === null) return
+    removeLocal(ids)
+    refreshCounts()
+    toast(
+      (t) => (
+        <span className="adm-toast">
+          Moved {plural(n, 'enquiry', 'enquiries')} to trash
+          <button
+            type="button"
+            onClick={() => {
+              toast.dismiss(t.id)
+              void undoTrash(ids)
+            }}
+          >
+            Undo
+          </button>
+        </span>
+      ),
+      { duration: 7000, icon: <Trash2 size={16} aria-hidden="true" /> },
+    )
+  }
+
+  const restore = async (ids: string[]) => {
+    const n = await runBulk('restore', ids)
+    if (n === null) return
+    removeLocal(ids)
+    refreshCounts()
+    toast.success(`Restored ${plural(n, 'enquiry', 'enquiries')}.`)
+  }
+
+  const purge = async (ids: string[]) => {
+    const n = await runBulk('purge', ids)
+    if (n === null) return
+    removeLocal(ids)
+    refreshCounts()
+    setBulkConfirmPurge(false)
+    setConfirmPurge(false)
+    toast.success(`Deleted ${plural(n, 'enquiry', 'enquiries')} for good.`)
+  }
+
+  const bulkSetStatus = async (status: EnquiryStatus) => {
+    const ids = Array.from(checked)
+    const n = await runBulk('status', ids, status)
+    if (n === null) return
+    const now = new Date().toISOString()
+    const set = new Set(ids)
+    setEnquiries((prev) => prev.map((e) => (set.has(e.id) && e.status !== status ? { ...e, status, updatedAt: now } : e)))
+    setChecked(new Set())
+    refreshCounts()
+    toast.success(`Marked ${plural(ids.length, 'enquiry', 'enquiries')} as ${STATUS_LABELS[status]}.`)
+  }
+
+  const exportSelected = () => {
+    if (!checkedList.length) return
+    downloadBlob(new Blob([enquiriesToCsv(checkedList)], { type: 'text/csv;charset=utf-8' }), csvFilename('selected'))
+    toast.success(`Exported ${plural(checkedList.length, 'enquiry', 'enquiries')}.`)
+  }
+
+  const exportFiltered = async () => {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const res = await fetch(`/api/admin/enquiries/export?${filterQuery}`, { cache: 'no-store' })
+      if (res.status === 401) return handleUnauthorized()
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error || 'Export failed.')
+        return
+      }
+      const rows = Number(res.headers.get('X-Row-Count')) || 0
+      downloadBlob(await res.blob(), csvFilename(view))
+      toast.success(`Exported ${plural(rows, 'enquiry', 'enquiries')}.`)
+    } catch {
+      toast.error('Network error while exporting.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -214,7 +609,6 @@ export default function AdminPanel() {
       if (res.ok && data?.authenticated) {
         setPassword('')
         setAuthenticated(true)
-        await loadEnquiries()
       } else {
         setAuthError(data?.error || 'Incorrect admin password.')
       }
@@ -230,10 +624,11 @@ export default function AdminPanel() {
     setAuthenticated(false)
     setEnquiries([])
     setSelectedId(null)
+    setLoaded(false)
   }
 
   const handleSave = async () => {
-    if (!selected || saving) return
+    if (!selected || saving || !dirty) return
     setSaving(true)
     try {
       const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(selected.id)}`, {
@@ -241,13 +636,16 @@ export default function AdminPanel() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: editStatus, notes: editNotes }),
       })
+      if (res.status === 401) return handleUnauthorized()
       const data = await res.json().catch(() => null)
-      if (!res.ok) {
+      if (!res.ok || !data?.enquiry) {
         toast.error(data?.error || 'Could not update enquiry.')
         return
       }
-      toast.success('Enquiry updated.')
-      await loadEnquiries()
+      const updated = data.enquiry as Enquiry
+      setEnquiries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)))
+      refreshCounts()
+      toast.success('Changes saved.')
     } catch {
       toast.error('Network error while saving.')
     } finally {
@@ -255,27 +653,41 @@ export default function AdminPanel() {
     }
   }
 
-  const handleDelete = async () => {
-    if (!selected || deleting) return
-    setDeleting(true)
+  const handleItemTrash = async () => {
+    if (!selected || busyItem) return
+    setBusyItem(true)
     try {
-      const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(selected.id)}`, {
-        method: 'DELETE',
-      })
-      const data = await res.json().catch(() => null)
+      const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(selected.id)}`, { method: 'DELETE' })
+      if (res.status === 401) return handleUnauthorized()
       if (!res.ok) {
-        toast.error(data?.error || 'Could not delete enquiry.')
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error || 'Could not move the enquiry to trash.')
         return
       }
-      toast.success('Enquiry deleted.')
-      setConfirmDelete(false)
-      setMobileOpen(false)
-      setSelectedId(null)
-      await loadEnquiries()
+      const id = selected.id
+      removeLocal([id])
+      refreshCounts()
+      toast(
+        (t) => (
+          <span className="adm-toast">
+            Moved to trash
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t.id)
+                void undoTrash([id])
+              }}
+            >
+              Undo
+            </button>
+          </span>
+        ),
+        { duration: 7000, icon: <Trash2 size={16} aria-hidden="true" /> },
+      )
     } catch {
-      toast.error('Network error while deleting.')
+      toast.error('Network error. Please try again.')
     } finally {
-      setDeleting(false)
+      setBusyItem(false)
     }
   }
 
@@ -288,6 +700,10 @@ export default function AdminPanel() {
     el.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`)
     el.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`)
   }, [])
+
+  const showFullContact = view === 'contact' || inTrash
+  const purgeDate = (e: Enquiry) =>
+    e.deletedAt ? formatDate(new Date(e.deletedAt).getTime() + TRASH_RETENTION_DAYS * DAY_MS) : ''
 
   return (
     <div ref={shellRef} className="adm-shell" onPointerMove={!authenticated ? handlePointerMove : undefined}>
@@ -307,7 +723,7 @@ export default function AdminPanel() {
       </div>
 
       {checking ? (
-        <main className="adm-login-stage" aria-label="Earth Power Admin Panel">
+        <div className="adm-login-stage" aria-label="Earth Power Admin Panel">
           <div className="adm-login-box adm-login-box--loading">
             <div className="adm-brand-lockup">
               <img
@@ -322,9 +738,9 @@ export default function AdminPanel() {
             </div>
             <p className="adm-loading-msg">Verifying session…</p>
           </div>
-        </main>
+        </div>
       ) : !authenticated ? (
-        <main className="adm-login-stage" aria-label="Earth Power Admin Login">
+        <div className="adm-login-stage">
           <section className="adm-login-box" aria-labelledby="adm-login-heading">
             <header className="adm-brand-lockup">
               <img
@@ -381,7 +797,7 @@ export default function AdminPanel() {
               </p>
             )}
           </section>
-        </main>
+        </div>
       ) : (
         <div className="adm-app">
           <aside className="adm-side" aria-label="Admin navigation">
@@ -393,37 +809,45 @@ export default function AdminPanel() {
               </div>
             </div>
 
-            <nav className="adm-nav" role="tablist" aria-label="Enquiry type">
+            <nav className="adm-nav" aria-label="Enquiry views">
               <span className="adm-nav-label">Enquiries</span>
               {VIEWS.map((v) => {
                 const Icon = v.icon
-                const n = enquiries.filter((e) => inView(e, v.value)).length
+                const c = counts[v.value]
                 return (
                   <button
                     key={v.value}
                     type="button"
-                    role="tab"
-                    aria-selected={view === v.value}
+                    aria-current={view === v.value ? 'page' : undefined}
                     className={`adm-nav-item${view === v.value ? ' on' : ''}`}
-                    onClick={() => {
-                      setView(v.value)
-                      setBizFilter('all')
-                      setMobileOpen(false)
-                    }}
+                    onClick={() => changeView(v.value)}
+                    title={c.new ? `${c.new} new` : undefined}
                   >
                     <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
                     <span>{v.label}</span>
-                    <em>{n}</em>
+                    {c.new > 0 && <i className="adm-nav-dot" aria-label={`${c.new} new`} />}
+                    <em>{c.all}</em>
                   </button>
                 )
               })}
+              <span className="adm-nav-sep" aria-hidden="true" />
+              <button
+                type="button"
+                aria-current={inTrash ? 'page' : undefined}
+                className={`adm-nav-item adm-nav-item--trash${inTrash ? ' on' : ''}`}
+                onClick={() => changeView('trash')}
+              >
+                <Trash2 size={17} strokeWidth={1.9} aria-hidden="true" />
+                <span>Trash</span>
+                <em>{counts.trash}</em>
+              </button>
             </nav>
 
             <div className="adm-side-foot">
-              <div className="adm-store" title={storageMode === 'postgres' ? 'website.contact_enquiries' : 'Database'}>
-                <Database size={14} aria-hidden="true" />
-                <span>{storageMode === 'postgres' ? 'PostgreSQL connected' : 'Database'}</span>
+              <div className="adm-store" title={lastSync ? `Last synced ${formatDate(lastSync)}` : undefined}>
                 <i className="adm-live" aria-hidden="true" />
+                <span>Live updates</span>
+                <small>{lastSync ? timeAgo(lastSync) : '…'}</small>
               </div>
               <button type="button" className="adm-signout" onClick={() => void handleSignOut()}>
                 <LogOut size={16} aria-hidden="true" />
@@ -432,51 +856,72 @@ export default function AdminPanel() {
             </div>
           </aside>
 
-          <main className="adm-main">
+          <div className="adm-main">
             <header className="adm-head">
               <div>
-                <h1>{VIEWS.find((v) => v.value === view)?.label}</h1>
+                <h1>{VIEW_TITLES[view]}</h1>
                 <p>
-                  {viewEnquiries.length} total · {counts.new} awaiting first response
+                  {inTrash
+                    ? `${plural(counts.trash, 'enquiry', 'enquiries')} · deleted for good after ${TRASH_RETENTION_DAYS} days`
+                    : `${viewCounts.all} total · ${viewCounts.new} awaiting first response`}
                 </p>
               </div>
-              <button type="button" className="adm-btn adm-btn--ghost" onClick={() => void loadEnquiries()} disabled={loading}>
-                <RefreshCw size={15} className={loading ? 'adm-spin' : ''} aria-hidden="true" />
-                {loading ? 'Refreshing' : 'Refresh'}
-              </button>
+              <div className="adm-head-acts">
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--ghost"
+                  onClick={() => void exportFiltered()}
+                  disabled={exporting || total === 0}
+                  title={hasFilters ? 'Export every enquiry matching the current filters' : 'Export every enquiry in this view'}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  {exporting ? 'Exporting…' : 'Export CSV'}
+                </button>
+                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => void loadFresh()} disabled={loading}>
+                  <RefreshCw size={15} className={loading ? 'adm-spin' : ''} aria-hidden="true" />
+                  <span className="adm-hide-sm">{loading ? 'Refreshing' : 'Refresh'}</span>
+                </button>
+              </div>
             </header>
 
-            <div className="adm-stats">
-              {STAT_CARDS.map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={`adm-stat st-${key}${statusFilter === key ? ' on' : ''}`}
-                  aria-pressed={statusFilter === key}
-                  onClick={() => setStatusFilter(key)}
-                >
-                  <small>{label}</small>
-                  <b>{counts[key]}</b>
-                  <span className="adm-stat-bar" aria-hidden="true">
-                    <i style={{ width: `${counts.all ? (counts[key] / counts.all) * 100 : 0}%` }} />
-                  </span>
-                </button>
-              ))}
-            </div>
+            {!inTrash && (
+              <div className="adm-stats">
+                {STAT_CARDS.map(([key, label]) => {
+                  const on = statusFilter === key
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`adm-stat st-${key}${on ? ' on' : ''}`}
+                      aria-pressed={on}
+                      onClick={() => setStatusFilter(on && key !== 'all' ? 'all' : key)}
+                    >
+                      <small>{label}</small>
+                      <b>{viewCounts[key]}</b>
+                      <span className="adm-stat-bar" aria-hidden="true">
+                        <i style={{ width: `${viewCounts.all ? (viewCounts[key] / viewCounts.all) * 100 : 0}%` }} />
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
 
             <div className="adm-toolbar">
               <div className="adm-search">
                 <Search size={16} aria-hidden="true" />
                 <label className="sr" htmlFor="adm-q">Search enquiries</label>
                 <input
+                  ref={searchRef}
                   id="adm-q"
                   type="search"
                   placeholder="Search name, business, email, phone, city, message…"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  value={qInput}
+                  onChange={(e) => setQInput(e.target.value)}
                 />
+                {!qInput && <kbd className="adm-kbd" aria-hidden="true">/</kbd>}
               </div>
-              <div>
+              <div className="adm-filter">
                 <label className="sr" htmlFor="adm-status">Filter by status</label>
                 <select id="adm-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | EnquiryStatus)}>
                   <option value="all">All statuses</option>
@@ -485,7 +930,7 @@ export default function AdminPanel() {
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="adm-filter">
                 <label className="sr" htmlFor="adm-biz">Filter by business type</label>
                 <select id="adm-biz" value={bizFilter} onChange={(e) => setBizFilter(e.target.value)}>
                   <option value="all">All business types</option>
@@ -495,84 +940,212 @@ export default function AdminPanel() {
                 </select>
               </div>
               {hasFilters && (
-                <button
-                  type="button"
-                  className="adm-btn adm-btn--ghost"
-                  onClick={() => {
-                    setQ('')
-                    setStatusFilter('all')
-                    setBizFilter('all')
-                  }}
-                >
+                <button type="button" className="adm-btn adm-btn--ghost" onClick={clearFilters}>
                   <X size={14} aria-hidden="true" /> Clear
                 </button>
               )}
             </div>
 
-            {filteredEnquiries.length === 0 ? (
+            {inTrash && (
+              <p className="adm-trash-banner">
+                <Trash2 size={15} aria-hidden="true" />
+                Enquiries stay in the trash for {TRASH_RETENTION_DAYS} days, then they are deleted for good. Restore one to move it back to its inbox.
+              </p>
+            )}
+
+            {!loaded ? (
+              <div className="adm-skel-list" aria-busy="true" aria-label="Loading enquiries">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="adm-skel">
+                    <span className="adm-skel-av" />
+                    <span className="adm-skel-lines"><i /><i /><i /></span>
+                  </div>
+                ))}
+              </div>
+            ) : enquiries.length === 0 ? (
               <div className="adm-empty">
-                <span className="adm-empty-ico"><Inbox size={26} strokeWidth={1.6} aria-hidden="true" /></span>
-                <h3>{viewEnquiries.length === 0 ? 'Nothing here yet' : 'No matching enquiries'}</h3>
+                <span className="adm-empty-ico">
+                  {inTrash ? <Trash2 size={26} strokeWidth={1.6} aria-hidden="true" /> : <Inbox size={26} strokeWidth={1.6} aria-hidden="true" />}
+                </span>
+                <h3>{hasFilters ? 'No matching enquiries' : inTrash ? 'Trash is empty' : 'Nothing here yet'}</h3>
                 <p>
-                  {viewEnquiries.length === 0
-                    ? view === 'dealer'
-                      ? 'Submissions from the Become a Dealer form will appear here automatically.'
-                      : 'Submissions from the Contact and Dealer pages will appear here automatically.'
-                    : 'Try a different search term or clear your filters.'}
+                  {hasFilters
+                    ? 'Try a different search term or clear your filters.'
+                    : inTrash
+                      ? 'Enquiries you delete stay here for 30 days, so you can restore them.'
+                      : view === 'dealer'
+                        ? 'Submissions from the Become a Dealer form will appear here automatically.'
+                        : 'Submissions from the Contact and Dealer pages will appear here automatically.'}
                 </p>
+                {hasFilters && (
+                  <button type="button" className="adm-btn adm-btn--ghost" onClick={clearFilters}>
+                    <X size={14} aria-hidden="true" /> Clear filters
+                  </button>
+                )}
               </div>
             ) : (
-              <>
-              <p className="adm-list-count">
-                Showing {filteredEnquiries.length} of {viewEnquiries.length}
-              </p>
               <div className="adm-grid">
-                <div className="adm-list" role="list" aria-label="Enquiries list">
-                  {filteredEnquiries.map((item) => {
-                    const place = [item.city, item.state].filter(Boolean).join(', ')
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`adm-item st-${item.status}${selected?.id === item.id ? ' on' : ''}`}
-                        onClick={() => {
-                          setSelectedId(item.id)
-                          setMobileOpen(true)
-                        }}
-                      >
-                        <span className="adm-avatar" aria-hidden="true">{initials(item.name)}</span>
-                        <span className="adm-item-body">
-                          <span className="adm-item-head">
-                            <b>{item.name}</b>
-                            <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>{timeAgo(item.createdAt)}</time>
-                          </span>
-                          {view === 'contact' ? (
-                            <span className="adm-item-contact">
-                              <span><Phone size={13} aria-hidden="true" />{item.phone}</span>
-                              <span><Mail size={13} aria-hidden="true" />{item.email}</span>
-                              <span><MapPin size={13} aria-hidden="true" />{place || 'Location not given'}</span>
-                              <span><Package size={13} aria-hidden="true" />{item.businessType}{item.model ? ` · ${item.model}` : ''}</span>
+                <div className="adm-list-col">
+                  <div className={`adm-listbar${checked.size ? ' is-bulk' : ''}`} role="toolbar" aria-label="List actions">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={selectAllState}
+                      className="adm-selall"
+                      onClick={toggleAll}
+                      title={allChecked ? 'Clear selection' : `Select all ${enquiries.length} loaded`}
+                    >
+                      <CheckMark state={selectAllState} />
+                      <span className="sr">Select all loaded enquiries</span>
+                    </button>
+
+                    {checked.size === 0 ? (
+                      <p className="adm-list-count">
+                        Showing {enquiries.length} of {total}
+                        {loading && <RefreshCw size={12} className="adm-spin" aria-hidden="true" />}
+                      </p>
+                    ) : (
+                      <div className="adm-bulk">
+                        <b>{checked.size} selected</b>
+                        {inTrash ? (
+                          <>
+                            <button type="button" className="adm-chip-btn" disabled={bulkBusy} onClick={() => void restore(Array.from(checked))}>
+                              <RotateCcw size={14} aria-hidden="true" /> Restore
+                            </button>
+                            {!bulkConfirmPurge ? (
+                              <button type="button" className="adm-chip-btn danger" disabled={bulkBusy} onClick={() => setBulkConfirmPurge(true)}>
+                                <Trash2 size={14} aria-hidden="true" /> Delete forever
+                              </button>
+                            ) : (
+                              <button type="button" className="adm-chip-btn danger-solid" disabled={bulkBusy} onClick={() => void purge(Array.from(checked))}>
+                                Confirm: delete {checked.size} forever
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <label className="sr" htmlFor="adm-bulk-status">Set status for selected</label>
+                            <select
+                              id="adm-bulk-status"
+                              className="adm-chip-select"
+                              value=""
+                              disabled={bulkBusy}
+                              onChange={(e) => {
+                                if (e.target.value) void bulkSetStatus(e.target.value as EnquiryStatus)
+                              }}
+                            >
+                              <option value="">Set status…</option>
+                              {ENQUIRY_STATUSES.map((s) => (
+                                <option key={s.value} value={s.value}>{s.label}</option>
+                              ))}
+                            </select>
+                            <button type="button" className="adm-chip-btn" disabled={bulkBusy} onClick={exportSelected}>
+                              <Download size={14} aria-hidden="true" /> Export
+                            </button>
+                            <button type="button" className="adm-chip-btn danger" disabled={bulkBusy} onClick={() => void trashWithUndo(Array.from(checked))}>
+                              <Trash2 size={14} aria-hidden="true" /> Trash
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="adm-icon-btn"
+                          aria-label="Clear selection"
+                          onClick={() => {
+                            setChecked(new Set())
+                            setBulkConfirmPurge(false)
+                          }}
+                        >
+                          <X size={15} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {unseen > 0 && !inTrash && (
+                    <button type="button" className="adm-new-pill" onClick={() => void loadFresh()}>
+                      <ArrowUp size={14} aria-hidden="true" />
+                      {plural(unseen, 'new enquiry', 'new enquiries')} · Show
+                    </button>
+                  )}
+
+                  <div className={`adm-list${checked.size ? ' selecting' : ''}`} role="list" aria-label="Enquiries">
+                    {enquiries.map((item, index) => {
+                      const place = [item.city, item.state].filter(Boolean).join(', ')
+                      const isChecked = checked.has(item.id)
+                      const isOpen = selected?.id === item.id
+                      return (
+                        <div
+                          key={item.id}
+                          role="listitem"
+                          className={`adm-item st-${item.status}${isOpen ? ' on' : ''}${isChecked ? ' checked' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={isChecked}
+                            aria-label={`Select ${item.name}`}
+                            className="adm-pick"
+                            onClick={(e) => toggleChecked(index, e.shiftKey)}
+                          >
+                            <span className="adm-avatar">{initials(item.name)}</span>
+                            <CheckMark state={isChecked} />
+                          </button>
+                          <button
+                            type="button"
+                            className="adm-item-main"
+                            aria-current={isOpen ? 'true' : undefined}
+                            onClick={() => openItem(item.id)}
+                          >
+                            <span className="adm-item-head">
+                              <b>{item.name}</b>
+                              <time dateTime={inTrash && item.deletedAt ? item.deletedAt : item.createdAt} title={formatDate(item.createdAt)}>
+                                {inTrash && item.deletedAt ? `Deleted ${timeAgo(item.deletedAt)}` : timeAgo(item.createdAt)}
+                              </time>
                             </span>
-                          ) : (
-                            <span className="adm-item-sub">
-                              {item.businessName ? `${item.businessName} · ` : ''}
-                              {item.businessType}
-                              {place ? ` · ${place}` : ''}
+                            {view === 'contact' ? (
+                              <span className="adm-item-contact">
+                                <span><Phone size={13} aria-hidden="true" />{item.phone}</span>
+                                <span><Mail size={13} aria-hidden="true" />{item.email}</span>
+                                <span><MapPin size={13} aria-hidden="true" />{place || 'Location not given'}</span>
+                                <span><Package size={13} aria-hidden="true" />{item.businessType}{item.model ? ` · ${item.model}` : ''}</span>
+                              </span>
+                            ) : (
+                              <span className="adm-item-sub">
+                                {item.businessName ? `${item.businessName} · ` : ''}
+                                {item.businessType}
+                                {place ? ` · ${place}` : ''}
+                              </span>
+                            )}
+                            <span className={`adm-item-msg${view === 'contact' ? ' adm-item-msg--1' : ''}`}>{item.message}</span>
+                            <span className="adm-item-tags">
+                              <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
+                              {view === 'all' || inTrash ? <span className="adm-tag">{isDealerEnquiry(item) ? 'Dealer' : 'Contact'}</span> : null}
+                              {item.model && view !== 'contact' && <span className="adm-tag">{item.model}</span>}
+                              {item.productCategories?.slice(0, 2).map((c) => (
+                                <span key={c} className="adm-tag">{c}</span>
+                              ))}
+                              {(item.productCategories?.length ?? 0) > 2 && (
+                                <span className="adm-tag">+{(item.productCategories?.length ?? 0) - 2}</span>
+                              )}
                             </span>
-                          )}
-                          <span className={`adm-item-msg${view === 'contact' ? ' adm-item-msg--1' : ''}`}>{item.message}</span>
-                          <span className="adm-item-tags">
-                            <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
-                            <span className="adm-tag">{isDealerEnquiry(item) ? 'Dealer' : 'Contact'}</span>
-                            {item.model && <span className="adm-tag">{item.model}</span>}
-                            {item.productCategories?.slice(0, 2).map((c) => (
-                              <span key={c} className="adm-tag">{c}</span>
-                            ))}
-                          </span>
-                        </span>
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {nextCursor && (
+                    <div ref={sentinelRef} className="adm-more">
+                      <button type="button" className="adm-btn adm-btn--ghost" onClick={() => void loadMore()} disabled={loadingMore}>
+                        {loadingMore ? <RefreshCw size={14} className="adm-spin" aria-hidden="true" /> : null}
+                        {loadingMore ? 'Loading…' : `Load more (${total - enquiries.length} left)`}
                       </button>
-                    )
-                  })}
+                    </div>
+                  )}
+                  {!nextCursor && enquiries.length > PAGE_SIZE && (
+                    <p className="adm-end">You’ve reached the end · {plural(total, 'enquiry', 'enquiries')}</p>
+                  )}
                 </div>
 
                 {selected && (
@@ -593,6 +1166,15 @@ export default function AdminPanel() {
                       </div>
                       <span className={`adm-badge s-${selected.status}`}>{STATUS_LABELS[selected.status]}</span>
                     </div>
+
+                    {inTrash && selected.deletedAt && (
+                      <div className="adm-trash-note" role="note">
+                        <Trash2 size={15} aria-hidden="true" />
+                        <span>
+                          In trash since {formatDate(selected.deletedAt)}. It will be deleted for good on {purgeDate(selected)}.
+                        </span>
+                      </div>
+                    )}
 
                     <div className="adm-quick">
                       <a className="adm-btn adm-btn--solid" href={`tel:${selected.phone}`}>
@@ -627,7 +1209,7 @@ export default function AdminPanel() {
                         <div><dt>Applied</dt><dd>{formatDate(selected.createdAt)}</dd></div>
                         <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
                       </dl>
-                    ) : view === 'contact' ? (
+                    ) : showFullContact ? (
                       <dl className="adm-info">
                         <div className="wide"><dt>Full name</dt><dd>{selected.name}</dd></div>
                         <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
@@ -636,8 +1218,7 @@ export default function AdminPanel() {
                         <div><dt>State</dt><dd>{selected.state || 'Not specified'}</dd></div>
                         <div><dt>Product interest</dt><dd>{selected.businessType}</dd></div>
                         <div><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
-                        <div><dt>Status</dt><dd>{STATUS_LABELS[selected.status]}</dd></div>
-                        <div><dt>Enquiry ID</dt><dd className="adm-mono">{selected.id}</dd></div>
+                        <div className="wide"><dt>Enquiry ID</dt><dd className="adm-mono">{selected.id}</dd></div>
                         <div><dt>Received</dt><dd>{formatDate(selected.createdAt)}</dd></div>
                         <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
                       </dl>
@@ -657,60 +1238,97 @@ export default function AdminPanel() {
                       <div className="adm-msg-box">{selected.message}</div>
                     </section>
 
-                    <section className="adm-manage">
-                      <h3 className="adm-sec">Manage</h3>
-                      <div role="radiogroup" aria-label="Status" className="adm-seg">
-                        {ENQUIRY_STATUSES.map((s) => (
-                          <button
-                            key={s.value}
-                            type="button"
-                            role="radio"
-                            aria-checked={editStatus === s.value}
-                            className={`seg-${s.value}${editStatus === s.value ? ' on' : ''}`}
-                            onClick={() => setEditStatus(s.value)}
-                          >
-                            {s.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <label htmlFor="adm-edit-notes">Internal notes</label>
-                      <textarea
-                        id="adm-edit-notes"
-                        placeholder="Add follow-up notes, call outcomes, quotes…"
-                        value={editNotes}
-                        onChange={(e) => setEditNotes(e.target.value)}
-                      />
-
-                      <div className="adm-manage-acts">
-                        <button type="button" className="adm-btn adm-btn--solid" onClick={() => void handleSave()} disabled={saving || !dirty}>
-                          <Check size={15} aria-hidden="true" />
-                          {saving ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}
-                        </button>
-
-                        {!confirmDelete ? (
-                          <button type="button" className="adm-btn adm-btn--danger" onClick={() => setConfirmDelete(true)}>
-                            <Trash2 size={15} aria-hidden="true" /> Delete
-                          </button>
-                        ) : (
-                          <div className="adm-confirm" role="alert">
-                            <span>Delete permanently?</span>
-                            <button type="button" className="adm-btn adm-btn--danger-solid" onClick={() => void handleDelete()} disabled={deleting}>
-                              {deleting ? 'Deleting…' : 'Yes, delete'}
-                            </button>
-                            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setConfirmDelete(false)}>
-                              Cancel
-                            </button>
-                          </div>
+                    {inTrash ? (
+                      <section className="adm-manage">
+                        {selected.notes && (
+                          <>
+                            <h3 className="adm-sec">Internal notes</h3>
+                            <div className="adm-msg-box adm-msg-box--notes">{selected.notes}</div>
+                          </>
                         )}
-                      </div>
-                    </section>
+                        <div className="adm-manage-acts">
+                          <button type="button" className="adm-btn adm-btn--solid" disabled={bulkBusy} onClick={() => void restore([selected.id])}>
+                            <RotateCcw size={15} aria-hidden="true" /> Restore
+                          </button>
+                          {!confirmPurge ? (
+                            <button type="button" className="adm-btn adm-btn--danger" onClick={() => setConfirmPurge(true)}>
+                              <Trash2 size={15} aria-hidden="true" /> Delete forever
+                            </button>
+                          ) : (
+                            <div className="adm-confirm" role="alert">
+                              <span>This can’t be undone.</span>
+                              <button type="button" className="adm-btn adm-btn--danger-solid" onClick={() => void purge([selected.id])} disabled={bulkBusy}>
+                                {bulkBusy ? 'Deleting…' : 'Delete forever'}
+                              </button>
+                              <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setConfirmPurge(false)}>
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </section>
+                    ) : (
+                      <section className="adm-manage">
+                        <h3 className="adm-sec">Manage</h3>
+                        <div role="radiogroup" aria-label="Status" className="adm-seg">
+                          {ENQUIRY_STATUSES.map((s) => (
+                            <button
+                              key={s.value}
+                              type="button"
+                              role="radio"
+                              aria-checked={editStatus === s.value}
+                              className={`seg-${s.value}${editStatus === s.value ? ' on' : ''}`}
+                              onClick={() => setEditStatus(s.value)}
+                            >
+                              {s.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <label htmlFor="adm-edit-notes">Internal notes</label>
+                        <textarea
+                          id="adm-edit-notes"
+                          placeholder="Add follow-up notes, call outcomes, quotes…"
+                          value={editNotes}
+                          onChange={(e) => setEditNotes(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                              e.preventDefault()
+                              void handleSave()
+                            }
+                          }}
+                        />
+
+                        <div className="adm-manage-acts">
+                          <div className="adm-save">
+                            <button type="button" className="adm-btn adm-btn--solid" onClick={() => void handleSave()} disabled={saving || !dirty}>
+                              <Check size={15} aria-hidden="true" />
+                              {saving ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}
+                            </button>
+                            {dirty && (
+                              <button
+                                type="button"
+                                className="adm-link-btn"
+                                onClick={() => {
+                                  setEditStatus(selected.status)
+                                  setEditNotes(selected.notes ?? '')
+                                }}
+                              >
+                                Discard
+                              </button>
+                            )}
+                          </div>
+                          <button type="button" className="adm-btn adm-btn--danger" onClick={() => void handleItemTrash()} disabled={busyItem}>
+                            <Trash2 size={15} aria-hidden="true" /> Move to trash
+                          </button>
+                        </div>
+                      </section>
+                    )}
                   </aside>
                 )}
               </div>
-              </>
             )}
-          </main>
+          </div>
         </div>
       )}
     </div>
