@@ -267,9 +267,7 @@ table{width:100%;border-collapse:collapse}
 .ep-pagination-bar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;margin-top:36px;margin-bottom:24px;padding:20px 0;border-top:1px solid var(--line)}
 @media (min-width:960px){.ep-pagination-bar{flex-direction:row;justify-content:space-between;align-items:center}}
 .ep-pagination-summary{font-family:var(--f-m);font-size:.88rem;color:var(--mut)}
-.ep-pagination-summary strong{color:var(--tx);font-weight:600}
-.ep-pagination-page-indicator{color:var(--mut)}
-.ep-pagination-controls{display:flex;align-items:center;gap:8px;justify-content:center;max-width:100%}
+.ep-pagination-summary strong{color:var(--tx);font-weight:600}.ep-pagination-controls{display:flex;align-items:center;gap:8px;justify-content:center;max-width:100%}
 .ep-page-numbers{display:flex;align-items:center;gap:6px;min-width:0}
 .ep-page-btn{height:40px;min-width:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--white);color:var(--tx);font-family:var(--f-m);font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .2s var(--ease);box-shadow:0 1px 2px rgba(0,0,0,0.03)}
 .ep-page-btn:hover:not(:disabled){border-color:var(--brand);color:var(--brand-700);background:#f7faf7;transform:translateY(-1px)}
@@ -904,9 +902,7 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
 /* Dark theme pagination */
 .dark .ep-pagination-bar{border-top-color:var(--d-line)}
 .dark .ep-pagination-summary{color:var(--d-mut)}
-.dark .ep-pagination-summary strong{color:var(--d-tx)}
-.dark .ep-pagination-page-indicator{color:var(--d-mut)}
-.dark .ep-page-btn{background:var(--ink-3);border-color:var(--d-line);color:var(--d-tx)}
+.dark .ep-pagination-summary strong{color:var(--d-tx)}.dark .ep-page-btn{background:var(--ink-3);border-color:var(--d-line);color:var(--d-tx)}
 .dark .ep-page-btn:hover:not(:disabled){background:var(--ink);border-color:var(--signal);color:var(--signal)}
 .dark .ep-page-btn.active{background:var(--brand);border-color:var(--brand);color:#ffffff;box-shadow:0 2px 8px rgba(74,222,128,0.25)}
 .dark .ep-page-btn:disabled{opacity:.35;border-color:var(--d-line)}

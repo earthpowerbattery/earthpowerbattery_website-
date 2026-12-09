@@ -1,18 +1,51 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react'
+import {
+  ArrowLeft, ArrowRight, Check, Database, Eye, EyeOff, Inbox, Layers, Lock, LogOut, Mail,
+  MessageCircle, Phone, RefreshCw, Search, Store, Trash2, X, type LucideIcon,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { CATEGORIES } from '@/data/products'
 import { ENQUIRY_STATUSES, isDealerEnquiry, type Enquiry, type EnquiryStatus } from '@/lib/enquiry-types'
 
 type View = 'all' | 'contact' | 'dealer'
 
-const VIEWS: { value: View; label: string }[] = [
-  { value: 'all', label: 'All Enquiries' },
-  { value: 'contact', label: 'Contact Us' },
-  { value: 'dealer', label: 'Dealer Enquiries' },
+const VIEWS: { value: View; label: string; icon: LucideIcon }[] = [
+  { value: 'all', label: 'All Enquiries', icon: Layers },
+  { value: 'contact', label: 'Contact Us', icon: Mail },
+  { value: 'dealer', label: 'Dealer Enquiries', icon: Store },
 ]
+
+const STAT_CARDS: ['all' | EnquiryStatus, string][] = [
+  ['all', 'Total'],
+  ['new', 'New'],
+  ['in_progress', 'In Progress'],
+  ['resolved', 'Resolved'],
+  ['archived', 'Archived'],
+]
+
+function initials(name: string) {
+  const p = name.trim().split(/\s+/).filter(Boolean)
+  return ((p[0]?.[0] ?? '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase()
+}
+
+function timeAgo(iso: string) {
+  const t = new Date(iso).getTime()
+  if (Number.isNaN(t)) return ''
+  const s = Math.max(0, (Date.now() - t) / 1000)
+  if (s < 60) return 'Just now'
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`
+  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(t))
+}
+
+function whatsappLink(phone: string) {
+  let d = phone.replace(/\D/g, '')
+  if (d.length === 10) d = '91' + d
+  return `https://wa.me/${d}`
+}
 
 const inView = (e: Enquiry, v: View) => v === 'all' || (v === 'dealer') === isDealerEnquiry(e)
 
@@ -64,6 +97,7 @@ export default function AdminPanel() {
   const [statusFilter, setStatusFilter] = useState<'all' | EnquiryStatus>('all')
   const [bizFilter, setBizFilter] = useState('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   // Detail edit state
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('new')
@@ -150,6 +184,9 @@ export default function AdminPanel() {
     [filteredEnquiries, selectedId],
   )
 
+  const hasFilters = q !== '' || statusFilter !== 'all' || bizFilter !== 'all'
+  const dirty = selected ? editStatus !== selected.status || editNotes !== (selected.notes ?? '') : false
+
   useEffect(() => {
     if (selected) {
       setEditStatus(selected.status)
@@ -232,6 +269,7 @@ export default function AdminPanel() {
       }
       toast.success('Enquiry deleted.')
       setConfirmDelete(false)
+      setMobileOpen(false)
       setSelectedId(null)
       await loadEnquiries()
     } catch {
@@ -345,73 +383,95 @@ export default function AdminPanel() {
           </section>
         </main>
       ) : (
-        <div className="adm-dash">
-          <div className="wrap">
-            <div className="adm-top">
+        <div className="adm-app">
+          <aside className="adm-side" aria-label="Admin navigation">
+            <div className="adm-side-brand">
+              <img src="/brand/earthpower-mark.png" alt="" width={30} height={30} />
               <div>
-                <h1>{view === 'dealer' ? 'Dealer Enquiries' : view === 'contact' ? 'Contact Enquiries' : 'All Enquiries'}</h1>
-                <div className="adm-top-sub">
-                  <span className="adm-pill">
-                    {storageMode === 'postgres' ? 'PostgreSQL · website.contact_enquiries' : 'PostgreSQL'}
-                  </span>
-                  <span>{viewEnquiries.length} stored {viewEnquiries.length === 1 ? 'enquiry' : 'enquiries'}</span>
-                </div>
-              </div>
-              <div className="adm-top-acts">
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => void loadEnquiries()} disabled={loading}>
-                  {loading ? 'Refreshing…' : 'Refresh'}
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleSignOut()}>
-                  Sign out
-                </button>
+                <b>EARTH POWER</b>
+                <small>Admin Console</small>
               </div>
             </div>
 
-            <div className="adm-top-acts" role="tablist" aria-label="Enquiry type" style={{ marginBottom: 16 }}>
-              {VIEWS.map((v) => (
-                <button
-                  key={v.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === v.value}
-                  className={`btn btn-sm ${view === v.value ? 'btn-primary' : 'btn-outline'}`}
-                  onClick={() => {
-                    setView(v.value)
-                    setBizFilter('all')
-                  }}
-                >
-                  {v.label} ({enquiries.filter((e) => inView(e, v.value)).length})
-                </button>
-              ))}
+            <nav className="adm-nav" role="tablist" aria-label="Enquiry type">
+              <span className="adm-nav-label">Enquiries</span>
+              {VIEWS.map((v) => {
+                const Icon = v.icon
+                const n = enquiries.filter((e) => inView(e, v.value)).length
+                return (
+                  <button
+                    key={v.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === v.value}
+                    className={`adm-nav-item${view === v.value ? ' on' : ''}`}
+                    onClick={() => {
+                      setView(v.value)
+                      setBizFilter('all')
+                      setMobileOpen(false)
+                    }}
+                  >
+                    <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{v.label}</span>
+                    <em>{n}</em>
+                  </button>
+                )
+              })}
+            </nav>
+
+            <div className="adm-side-foot">
+              <div className="adm-store" title={storageMode === 'postgres' ? 'website.contact_enquiries' : 'Database'}>
+                <Database size={14} aria-hidden="true" />
+                <span>{storageMode === 'postgres' ? 'PostgreSQL connected' : 'Database'}</span>
+                <i className="adm-live" aria-hidden="true" />
+              </div>
+              <button type="button" className="adm-signout" onClick={() => void handleSignOut()}>
+                <LogOut size={16} aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
             </div>
+          </aside>
+
+          <main className="adm-main">
+            <header className="adm-head">
+              <div>
+                <h1>{VIEWS.find((v) => v.value === view)?.label}</h1>
+                <p>
+                  {viewEnquiries.length} total · {counts.new} awaiting first response
+                </p>
+              </div>
+              <button type="button" className="adm-btn adm-btn--ghost" onClick={() => void loadEnquiries()} disabled={loading}>
+                <RefreshCw size={15} className={loading ? 'adm-spin' : ''} aria-hidden="true" />
+                {loading ? 'Refreshing' : 'Refresh'}
+              </button>
+            </header>
 
             <div className="adm-stats">
-              {[
-                ['all', 'Total', counts.all],
-                ['new', 'New', counts.new],
-                ['in_progress', 'In Progress', counts.in_progress],
-                ['resolved', 'Resolved', counts.resolved],
-                ['archived', 'Archived', counts.archived],
-              ].map(([key, label, val]) => (
+              {STAT_CARDS.map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  className={`adm-stat${statusFilter === key ? ' on' : ''}`}
-                  onClick={() => setStatusFilter(key as 'all' | EnquiryStatus)}
+                  className={`adm-stat st-${key}${statusFilter === key ? ' on' : ''}`}
+                  aria-pressed={statusFilter === key}
+                  onClick={() => setStatusFilter(key)}
                 >
                   <small>{label}</small>
-                  <b>{val}</b>
+                  <b>{counts[key]}</b>
+                  <span className="adm-stat-bar" aria-hidden="true">
+                    <i style={{ width: `${counts.all ? (counts[key] / counts.all) * 100 : 0}%` }} />
+                  </span>
                 </button>
               ))}
             </div>
 
-            <div className="adm-controls">
-              <div>
+            <div className="adm-toolbar">
+              <div className="adm-search">
+                <Search size={16} aria-hidden="true" />
                 <label className="sr" htmlFor="adm-q">Search enquiries</label>
                 <input
                   id="adm-q"
                   type="search"
-                  placeholder="Search by name, business, email, phone, city, state, model, or message…"
+                  placeholder="Search name, business, email, phone, city, message…"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                 />
@@ -434,124 +494,179 @@ export default function AdminPanel() {
                   ))}
                 </select>
               </div>
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--ghost"
+                  onClick={() => {
+                    setQ('')
+                    setStatusFilter('all')
+                    setBizFilter('all')
+                  }}
+                >
+                  <X size={14} aria-hidden="true" /> Clear
+                </button>
+              )}
             </div>
 
             {filteredEnquiries.length === 0 ? (
               <div className="adm-empty">
-                {viewEnquiries.length === 0
-                  ? view === 'dealer'
-                    ? 'No dealer enquiries yet. Submissions from the Become a Dealer form will appear here automatically.'
-                    : 'No enquiries yet. Submissions from the Contact and Dealer pages will appear here automatically.'
-                  : 'No enquiries match your current search or filter criteria.'}
+                <span className="adm-empty-ico"><Inbox size={26} strokeWidth={1.6} aria-hidden="true" /></span>
+                <h3>{viewEnquiries.length === 0 ? 'Nothing here yet' : 'No matching enquiries'}</h3>
+                <p>
+                  {viewEnquiries.length === 0
+                    ? view === 'dealer'
+                      ? 'Submissions from the Become a Dealer form will appear here automatically.'
+                      : 'Submissions from the Contact and Dealer pages will appear here automatically.'
+                    : 'Try a different search term or clear your filters.'}
+                </p>
               </div>
             ) : (
               <div className="adm-grid">
                 <div className="adm-list" role="list" aria-label="Enquiries list">
-                  {filteredEnquiries.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`adm-item${selected?.id === item.id ? ' on' : ''}`}
-                      onClick={() => setSelectedId(item.id)}
-                    >
-                      <div className="adm-item-head">
-                        <b>
-                          {item.name}
-                          {item.businessName && <span style={{ fontWeight: 400 }}> · {item.businessName}</span>}
-                        </b>
-                        <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
-                      </div>
-                      <div className="adm-item-meta">
-                        <span>{isDealerEnquiry(item) ? 'Dealer Enquiry' : 'Contact Us'}</span>
-                        <span>· {item.businessType}</span>
-                        {(item.city || item.state) && (
-                          <span>· {[item.city, item.state].filter(Boolean).join(', ')}</span>
-                        )}
-                        {item.model && <span>· {item.model}</span>}
-                        {item.productCategories && <span>· {item.productCategories.join(', ')}</span>}
-                        <span>· {formatDate(item.createdAt)}</span>
-                      </div>
-                      <p className="adm-item-msg">{item.message}</p>
-                    </button>
-                  ))}
+                  <p className="adm-list-count">
+                    Showing {filteredEnquiries.length} of {viewEnquiries.length}
+                  </p>
+                  {filteredEnquiries.map((item) => {
+                    const place = [item.city, item.state].filter(Boolean).join(', ')
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`adm-item st-${item.status}${selected?.id === item.id ? ' on' : ''}`}
+                        onClick={() => {
+                          setSelectedId(item.id)
+                          setMobileOpen(true)
+                        }}
+                      >
+                        <span className="adm-avatar" aria-hidden="true">{initials(item.name)}</span>
+                        <span className="adm-item-body">
+                          <span className="adm-item-head">
+                            <b>{item.name}</b>
+                            <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>{timeAgo(item.createdAt)}</time>
+                          </span>
+                          <span className="adm-item-sub">
+                            {item.businessName ? `${item.businessName} · ` : ''}
+                            {item.businessType}
+                            {place ? ` · ${place}` : ''}
+                          </span>
+                          <span className="adm-item-msg">{item.message}</span>
+                          <span className="adm-item-tags">
+                            <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
+                            <span className="adm-tag">{isDealerEnquiry(item) ? 'Dealer' : 'Contact'}</span>
+                            {item.model && <span className="adm-tag">{item.model}</span>}
+                            {item.productCategories?.slice(0, 2).map((c) => (
+                              <span key={c} className="adm-tag">{c}</span>
+                            ))}
+                          </span>
+                        </span>
+                      </button>
+                    )
+                  })}
                 </div>
 
                 {selected && (
-                  <aside className="adm-detail" aria-label="Enquiry details">
-                    <div className="adm-item-head">
-                      <h2>{selected.name}</h2>
+                  <aside className={`adm-detail${mobileOpen ? ' open' : ''}`} aria-label="Enquiry details">
+                    <button type="button" className="adm-back" onClick={() => setMobileOpen(false)}>
+                      <ArrowLeft size={16} aria-hidden="true" /> Back to list
+                    </button>
+
+                    <div className="adm-detail-top">
+                      <span className="adm-avatar adm-avatar--lg" aria-hidden="true">{initials(selected.name)}</span>
+                      <div>
+                        <h2>{selected.name}</h2>
+                        <p>
+                          {selected.businessName ? `${selected.businessName} · ` : ''}
+                          {isDealerEnquiry(selected) ? 'Dealer enquiry' : 'Contact enquiry'}
+                        </p>
+                      </div>
                       <span className={`adm-badge s-${selected.status}`}>{STATUS_LABELS[selected.status]}</span>
                     </div>
 
-                    <dl className="adm-detail-dl">
-                      <div><dt>Enquiry Type</dt><dd>{isDealerEnquiry(selected) ? 'Dealer Enquiry' : 'Contact Us'}</dd></div>
-                      {selected.businessName && <div><dt>Business Name</dt><dd>{selected.businessName}</dd></div>}
+                    <div className="adm-quick">
+                      <a className="adm-btn adm-btn--solid" href={`tel:${selected.phone}`}>
+                        <Phone size={15} aria-hidden="true" /> Call
+                      </a>
+                      <a className="adm-btn adm-btn--ghost" href={`mailto:${selected.email}`}>
+                        <Mail size={15} aria-hidden="true" /> Email
+                      </a>
+                      <a className="adm-btn adm-btn--ghost" href={whatsappLink(selected.phone)} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                      </a>
+                    </div>
+
+                    <dl className="adm-info">
                       <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
                       <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
-                      <div><dt>City</dt><dd>{selected.city || 'Not specified'}</dd></div>
-                      <div><dt>State</dt><dd>{selected.state || 'Not specified'}</dd></div>
-                      <div><dt>Business Type</dt><dd>{selected.businessType}</dd></div>
+                      <div><dt>Location</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
+                      <div><dt>Business type</dt><dd>{selected.businessType}</dd></div>
                       {isDealerEnquiry(selected) ? (
-                        <div><dt>Product Categories</dt><dd>{selected.productCategories?.join(', ') || 'Not specified'}</dd></div>
+                        <div className="wide"><dt>Product categories</dt><dd>{selected.productCategories?.join(', ') || 'Not specified'}</dd></div>
                       ) : (
-                        <div><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
+                        <div className="wide"><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
                       )}
                       <div><dt>Submitted</dt><dd>{formatDate(selected.createdAt)}</dd></div>
-                      <div><dt>Updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
+                      <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
                     </dl>
 
-                    <div className="adm-msg-box">{selected.message}</div>
+                    <section>
+                      <h3 className="adm-sec">Message</h3>
+                      <div className="adm-msg-box">{selected.message}</div>
+                    </section>
 
-                    <div className="adm-manage">
-                      <div>
-                        <label htmlFor="adm-edit-status">Status</label>
-                        <select
-                          id="adm-edit-status"
-                          value={editStatus}
-                          onChange={(e) => setEditStatus(e.target.value as EnquiryStatus)}
-                        >
-                          {ENQUIRY_STATUSES.map((s) => (
-                            <option key={s.value} value={s.value}>{s.label}</option>
-                          ))}
-                        </select>
+                    <section className="adm-manage">
+                      <h3 className="adm-sec">Manage</h3>
+                      <div role="radiogroup" aria-label="Status" className="adm-seg">
+                        {ENQUIRY_STATUSES.map((s) => (
+                          <button
+                            key={s.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={editStatus === s.value}
+                            className={`seg-${s.value}${editStatus === s.value ? ' on' : ''}`}
+                            onClick={() => setEditStatus(s.value)}
+                          >
+                            {s.label}
+                          </button>
+                        ))}
                       </div>
 
-                      <div>
-                        <label htmlFor="adm-edit-notes">Internal Notes</label>
-                        <textarea
-                          id="adm-edit-notes"
-                          placeholder="Add follow-up notes…"
-                          value={editNotes}
-                          onChange={(e) => setEditNotes(e.target.value)}
-                        />
-                      </div>
+                      <label htmlFor="adm-edit-notes">Internal notes</label>
+                      <textarea
+                        id="adm-edit-notes"
+                        placeholder="Add follow-up notes, call outcomes, quotes…"
+                        value={editNotes}
+                        onChange={(e) => setEditNotes(e.target.value)}
+                      />
 
                       <div className="adm-manage-acts">
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleSave()} disabled={saving}>
-                          {saving ? 'Saving…' : 'Save Changes'}
+                        <button type="button" className="adm-btn adm-btn--solid" onClick={() => void handleSave()} disabled={saving || !dirty}>
+                          <Check size={15} aria-hidden="true" />
+                          {saving ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}
                         </button>
 
                         {!confirmDelete ? (
-                          <button type="button" className="adm-del-btn" onClick={() => setConfirmDelete(true)}>
-                            Delete
+                          <button type="button" className="adm-btn adm-btn--danger" onClick={() => setConfirmDelete(true)}>
+                            <Trash2 size={15} aria-hidden="true" /> Delete
                           </button>
                         ) : (
-                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <button type="button" className="adm-del-btn" onClick={() => void handleDelete()} disabled={deleting}>
-                              {deleting ? 'Deleting…' : 'Confirm Delete'}
+                          <div className="adm-confirm" role="alert">
+                            <span>Delete permanently?</span>
+                            <button type="button" className="adm-btn adm-btn--danger-solid" onClick={() => void handleDelete()} disabled={deleting}>
+                              {deleting ? 'Deleting…' : 'Yes, delete'}
                             </button>
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmDelete(false)}>
+                            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setConfirmDelete(false)}>
                               Cancel
                             </button>
                           </div>
                         )}
                       </div>
-                    </div>
+                    </section>
                   </aside>
                 )}
               </div>
             )}
-          </div>
+          </main>
         </div>
       )}
     </div>

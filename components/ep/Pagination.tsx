@@ -58,9 +58,7 @@ export default function Pagination({
   return (
     <nav className="ep-pagination-bar" aria-label={`${itemLabel} pagination`}>
       <div className="ep-pagination-summary" aria-live="polite">
-        Showing <strong>{startIdx}–{endIdx}</strong> of <strong>{totalItems}</strong> {itemLabel}
-        <span className="ep-pagination-page-indicator"> · Page {currentPage} of {totalPages}</span>
-      </div>
+        Showing <strong>{startIdx}–{endIdx}</strong> of <strong>{totalItems}</strong> {itemLabel}      </div>
 
       <div className="ep-pagination-controls">
         <button
