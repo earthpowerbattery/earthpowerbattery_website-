@@ -522,11 +522,12 @@ export default function AdminPanel() {
                 </p>
               </div>
             ) : (
+              <>
+              <p className="adm-list-count">
+                Showing {filteredEnquiries.length} of {viewEnquiries.length}
+              </p>
               <div className="adm-grid">
                 <div className="adm-list" role="list" aria-label="Enquiries list">
-                  <p className="adm-list-count">
-                    Showing {filteredEnquiries.length} of {viewEnquiries.length}
-                  </p>
                   {filteredEnquiries.map((item) => {
                     const place = [item.city, item.state].filter(Boolean).join(', ')
                     return (
@@ -576,8 +577,9 @@ export default function AdminPanel() {
                       <div>
                         <h2>{selected.name}</h2>
                         <p>
-                          {selected.businessName ? `${selected.businessName} · ` : ''}
-                          {isDealerEnquiry(selected) ? 'Dealer enquiry' : 'Contact enquiry'}
+                          {isDealerEnquiry(selected)
+                            ? `Dealer application${selected.businessName ? ` · ${selected.businessName}` : ''}`
+                            : 'Customer enquiry'}
                         </p>
                       </div>
                       <span className={`adm-badge s-${selected.status}`}>{STATUS_LABELS[selected.status]}</span>
@@ -595,22 +597,40 @@ export default function AdminPanel() {
                       </a>
                     </div>
 
-                    <dl className="adm-info">
-                      <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
-                      <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
-                      <div><dt>Location</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
-                      <div><dt>Business type</dt><dd>{selected.businessType}</dd></div>
-                      {isDealerEnquiry(selected) ? (
-                        <div className="wide"><dt>Product categories</dt><dd>{selected.productCategories?.join(', ') || 'Not specified'}</dd></div>
-                      ) : (
-                        <div className="wide"><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
-                      )}
-                      <div><dt>Submitted</dt><dd>{formatDate(selected.createdAt)}</dd></div>
-                      <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
-                    </dl>
+                    {isDealerEnquiry(selected) ? (
+                      <dl className="adm-info">
+                        <div className="wide"><dt>Business name</dt><dd>{selected.businessName || 'Not specified'}</dd></div>
+                        <div><dt>Contact person</dt><dd>{selected.name}</dd></div>
+                        <div><dt>Business type</dt><dd>{selected.businessType}</dd></div>
+                        <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
+                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div className="wide"><dt>Territory</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
+                        <div className="wide">
+                          <dt>Interested in</dt>
+                          <dd>
+                            {selected.productCategories?.length ? (
+                              <span className="adm-chips">
+                                {selected.productCategories.map((c) => <span key={c} className="adm-tag">{c}</span>)}
+                              </span>
+                            ) : 'Not specified'}
+                          </dd>
+                        </div>
+                        <div><dt>Applied</dt><dd>{formatDate(selected.createdAt)}</dd></div>
+                        <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
+                      </dl>
+                    ) : (
+                      <dl className="adm-info">
+                        <div className="wide"><dt>Product interest</dt><dd>{selected.businessType}{selected.model ? ` · ${selected.model}` : ''}</dd></div>
+                        <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
+                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div className="wide"><dt>Location</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
+                        <div><dt>Received</dt><dd>{formatDate(selected.createdAt)}</dd></div>
+                        <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
+                      </dl>
+                    )}
 
                     <section>
-                      <h3 className="adm-sec">Message</h3>
+                      <h3 className="adm-sec">{isDealerEnquiry(selected) ? 'Dealer pitch' : 'Customer message'}</h3>
                       <div className="adm-msg-box">{selected.message}</div>
                     </section>
 
@@ -665,6 +685,7 @@ export default function AdminPanel() {
                   </aside>
                 )}
               </div>
+              </>
             )}
           </main>
         </div>

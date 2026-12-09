@@ -339,6 +339,12 @@
   --c-all: #a7fb39;
 }
 
+/* `overflow: clip` (unlike hidden/auto) does not create a scroll container,
+   so the sidebar and detail panel can stay sticky against the viewport. */
+.adm-shell {
+  overflow: clip;
+}
+
 .adm-app {
   position: relative;
   z-index: 2;
@@ -356,6 +362,9 @@
   position: sticky;
   top: 0;
   height: 100svh;
+  align-self: start;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   padding: 22px 14px 16px;
@@ -629,7 +638,7 @@
   align-items: start;
 }
 .adm-list { display: grid; gap: 10px; min-width: 0; }
-.adm-list-count { font-size: 0.78rem; color: var(--d-mut); padding: 0 2px; }
+.adm-list-count { font-size: 0.78rem; color: var(--d-mut); margin: 0 0 10px 2px; }
 
 .adm-item {
   --c: var(--c-all);
@@ -769,6 +778,9 @@
 .adm-info dd { margin-top: 3px; font-size: 0.88rem; color: #fff; overflow-wrap: anywhere; }
 .adm-info dd a { color: var(--signal); text-decoration: none; }
 .adm-info dd a:hover { text-decoration: underline; }
+
+.adm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-info .adm-tag { background: rgba(74,222,128,.12); color: #bdf5cf; }
 
 .adm-sec {
   margin-bottom: 8px;
