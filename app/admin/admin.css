@@ -779,6 +779,24 @@
 .adm-info dd a { color: var(--signal); text-decoration: none; }
 .adm-info dd a:hover { text-decoration: underline; }
 
+.adm-item-contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  margin: 4px 0 2px;
+  font-size: 0.82rem;
+  color: #d3e3d8;
+}
+.adm-item-contact > span {
+  display: flex; align-items: center; gap: 7px;
+  min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.adm-item-contact svg { flex: none; color: var(--signal); }
+.adm-item-msg--1 { -webkit-line-clamp: 1; }
+.adm-mono { font-family: var(--f-m); font-size: 0.74rem !important; word-break: break-all; color: #b7c9bd !important; }
+@media (max-width: 640px) { .adm-item-contact { grid-template-columns: minmax(0, 1fr); } }
+
 .adm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-info .adm-tag { background: rgba(74,222,128,.12); color: #bdf5cf; }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Check, Database, Eye, EyeOff, Inbox, Layers, Lock, LogOut, Mail,
-  MessageCircle, Phone, RefreshCw, Search, Store, Trash2, X, type LucideIcon,
+  MapPin, MessageCircle, Package, Phone, RefreshCw, Search, Store, Trash2, X, type LucideIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { CATEGORIES } from '@/data/products'
@@ -546,12 +546,21 @@ export default function AdminPanel() {
                             <b>{item.name}</b>
                             <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>{timeAgo(item.createdAt)}</time>
                           </span>
-                          <span className="adm-item-sub">
-                            {item.businessName ? `${item.businessName} · ` : ''}
-                            {item.businessType}
-                            {place ? ` · ${place}` : ''}
-                          </span>
-                          <span className="adm-item-msg">{item.message}</span>
+                          {view === 'contact' ? (
+                            <span className="adm-item-contact">
+                              <span><Phone size={13} aria-hidden="true" />{item.phone}</span>
+                              <span><Mail size={13} aria-hidden="true" />{item.email}</span>
+                              <span><MapPin size={13} aria-hidden="true" />{place || 'Location not given'}</span>
+                              <span><Package size={13} aria-hidden="true" />{item.businessType}{item.model ? ` · ${item.model}` : ''}</span>
+                            </span>
+                          ) : (
+                            <span className="adm-item-sub">
+                              {item.businessName ? `${item.businessName} · ` : ''}
+                              {item.businessType}
+                              {place ? ` · ${place}` : ''}
+                            </span>
+                          )}
+                          <span className={`adm-item-msg${view === 'contact' ? ' adm-item-msg--1' : ''}`}>{item.message}</span>
                           <span className="adm-item-tags">
                             <span className={`adm-badge s-${item.status}`}>{STATUS_LABELS[item.status]}</span>
                             <span className="adm-tag">{isDealerEnquiry(item) ? 'Dealer' : 'Contact'}</span>
@@ -616,6 +625,20 @@ export default function AdminPanel() {
                           </dd>
                         </div>
                         <div><dt>Applied</dt><dd>{formatDate(selected.createdAt)}</dd></div>
+                        <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
+                      </dl>
+                    ) : view === 'contact' ? (
+                      <dl className="adm-info">
+                        <div className="wide"><dt>Full name</dt><dd>{selected.name}</dd></div>
+                        <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
+                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div><dt>City</dt><dd>{selected.city || 'Not specified'}</dd></div>
+                        <div><dt>State</dt><dd>{selected.state || 'Not specified'}</dd></div>
+                        <div><dt>Product interest</dt><dd>{selected.businessType}</dd></div>
+                        <div><dt>Model</dt><dd>{selected.model || 'Not specified'}</dd></div>
+                        <div><dt>Status</dt><dd>{STATUS_LABELS[selected.status]}</dd></div>
+                        <div><dt>Enquiry ID</dt><dd className="adm-mono">{selected.id}</dd></div>
+                        <div><dt>Received</dt><dd>{formatDate(selected.createdAt)}</dd></div>
                         <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>
                       </dl>
                     ) : (
