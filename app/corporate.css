@@ -821,7 +821,7 @@ main:focus{outline:0}
 .appgrid .tele li{grid-template-columns:28px 1fr auto}
 
 /* page transition */
-.pt{animation:ptIn .5s var(--ease) both}
+.pt{animation:ptIn .5s var(--ease) backwards} /* not `both`: a retained transform would trap position:fixed descendants */
 @keyframes ptIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* form feedback */

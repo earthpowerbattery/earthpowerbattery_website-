@@ -24,10 +24,10 @@ import {
 
 type InboxView = Exclude<EnquiryView, 'trash'>
 
-const VIEWS: { value: InboxView; label: string; icon: LucideIcon }[] = [
-  { value: 'all', label: 'All Enquiries', icon: Layers },
-  { value: 'contact', label: 'Contact Us', icon: Mail },
-  { value: 'dealer', label: 'Dealer Enquiries', icon: Store },
+const VIEWS: { value: InboxView; label: string; short: string; icon: LucideIcon }[] = [
+  { value: 'all', label: 'All Enquiries', short: 'All', icon: Layers },
+  { value: 'contact', label: 'Contact Us', short: 'Contact', icon: Mail },
+  { value: 'dealer', label: 'Dealer Enquiries', short: 'Dealers', icon: Store },
 ]
 
 const VIEW_TITLES: Record<EnquiryView, string> = {
@@ -163,6 +163,7 @@ export default function AdminPanel() {
   const lastPollRef = useRef(0)
   const lastPickRef = useRef<number | null>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const detailRef = useRef<HTMLElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const baseTitleRef = useRef<string | null>(null)
 
@@ -365,6 +366,11 @@ export default function AdminPanel() {
     setEditNotes(selNotes ?? '')
     setConfirmPurge(false)
   }, [selId, selStatus, selNotes])
+
+  // Each newly opened enquiry starts at the top of the detail panel
+  useEffect(() => {
+    if (detailRef.current) detailRef.current.scrollTop = 0
+  }, [selId])
 
   // Mobile detail sheet: lock page scroll behind it
   useEffect(() => {
@@ -691,36 +697,22 @@ export default function AdminPanel() {
     }
   }
 
-  const shellRef = useRef<HTMLDivElement>(null)
-
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const el = shellRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    el.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`)
-    el.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`)
-  }, [])
+  const navItems: { value: EnquiryView; label: string; short: string; icon: LucideIcon; total: number; fresh: number }[] = [
+    ...VIEWS.map((v) => ({ ...v, total: counts[v.value].all, fresh: counts[v.value].new })),
+    { value: 'trash', label: 'Trash', short: 'Trash', icon: Trash2, total: counts.trash, fresh: 0 },
+  ]
 
   const showFullContact = view === 'contact' || inTrash
   const purgeDate = (e: Enquiry) =>
     e.deletedAt ? formatDate(new Date(e.deletedAt).getTime() + TRASH_RETENTION_DAYS * DAY_MS) : ''
 
   return (
-    <div ref={shellRef} className="adm-shell" onPointerMove={!authenticated ? handlePointerMove : undefined}>
-      <div className={`adm-bg${authenticated ? ' adm-bg--auth' : ''}`} aria-hidden="true">
-        <div className="adm-spotlight" />
-        <div className="adm-bg-grid" />
-        {!authenticated && (
-          <div className="adm-halo">
-            <span className="adm-halo-ring adm-halo-ring--outer">
-              <i className="adm-halo-dot" />
-            </span>
-            <span className="adm-halo-ring adm-halo-ring--inner">
-              <i className="adm-halo-dot adm-halo-dot--alt" />
-            </span>
-          </div>
-        )}
-      </div>
+    <div className={`adm-shell${authenticated ? ' is-auth' : ''}`}>
+      {!authenticated && (
+        <div className="adm-bg" aria-hidden="true">
+          <div className="adm-bg-grid" />
+        </div>
+      )}
 
       {checking ? (
         <div className="adm-login-stage" aria-label="Earth Power Admin Panel">
@@ -733,8 +725,8 @@ export default function AdminPanel() {
                 width={38}
                 height={38}
               />
-              <div className="adm-login-brand">EARTH POWER</div>
-              <p className="adm-login-sub">Admin Panel</p>
+              <div className="adm-login-brand">EARTH <b>POWER</b></div>
+              <p className="adm-login-sub">Admin Console</p>
             </div>
             <p className="adm-loading-msg">Verifying session…</p>
           </div>
@@ -751,9 +743,9 @@ export default function AdminPanel() {
                 height={38}
               />
               <h1 id="adm-login-heading" className="adm-login-brand">
-                EARTH POWER
+                EARTH <b>POWER</b>
               </h1>
-              <p className="adm-login-sub">Admin Panel</p>
+              <p className="adm-login-sub">Admin Console</p>
             </header>
 
             <form className="adm-login-form" onSubmit={handleSignIn} noValidate>
@@ -804,43 +796,33 @@ export default function AdminPanel() {
             <div className="adm-side-brand">
               <img src="/brand/earthpower-mark.png" alt="" width={30} height={30} />
               <div>
-                <b>EARTH POWER</b>
+                <b>EARTH <i>POWER</i></b>
                 <small>Admin Console</small>
               </div>
             </div>
 
             <nav className="adm-nav" aria-label="Enquiry views">
               <span className="adm-nav-label">Enquiries</span>
-              {VIEWS.map((v) => {
+              {navItems.map((v) => {
                 const Icon = v.icon
-                const c = counts[v.value]
+                const on = view === v.value
                 return (
                   <button
                     key={v.value}
                     type="button"
-                    aria-current={view === v.value ? 'page' : undefined}
-                    className={`adm-nav-item${view === v.value ? ' on' : ''}`}
+                    aria-current={on ? 'page' : undefined}
+                    className={`adm-nav-item${v.value === 'trash' ? ' adm-nav-item--trash' : ''}${on ? ' on' : ''}`}
                     onClick={() => changeView(v.value)}
-                    title={c.new ? `${c.new} new` : undefined}
+                    title={v.fresh ? `${v.fresh} new` : undefined}
                   >
                     <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-                    <span>{v.label}</span>
-                    {c.new > 0 && <i className="adm-nav-dot" aria-label={`${c.new} new`} />}
-                    <em>{c.all}</em>
+                    <span className="adm-nl">{v.label}</span>
+                    <span className="adm-ns">{v.short}</span>
+                    {v.fresh > 0 && <i className="adm-nav-dot" aria-label={`${v.fresh} new`} />}
+                    <em>{v.total}</em>
                   </button>
                 )
               })}
-              <span className="adm-nav-sep" aria-hidden="true" />
-              <button
-                type="button"
-                aria-current={inTrash ? 'page' : undefined}
-                className={`adm-nav-item adm-nav-item--trash${inTrash ? ' on' : ''}`}
-                onClick={() => changeView('trash')}
-              >
-                <Trash2 size={17} strokeWidth={1.9} aria-hidden="true" />
-                <span>Trash</span>
-                <em>{counts.trash}</em>
-              </button>
             </nav>
 
             <div className="adm-side-foot">
@@ -849,12 +831,38 @@ export default function AdminPanel() {
                 <span>Live updates</span>
                 <small>{lastSync ? timeAgo(lastSync) : '…'}</small>
               </div>
-              <button type="button" className="adm-signout" onClick={() => void handleSignOut()}>
+              <button type="button" className="adm-signout" onClick={() => void handleSignOut()} aria-label="Sign out">
                 <LogOut size={16} aria-hidden="true" />
                 <span>Sign out</span>
               </button>
             </div>
           </aside>
+
+          {/* Phones: views move to a bottom tab bar within thumb reach */}
+          <nav className="adm-tabbar" aria-label="Enquiry views">
+            {navItems.map((v) => {
+              const Icon = v.icon
+              const on = view === v.value
+              return (
+                <button
+                  key={v.value}
+                  type="button"
+                  aria-current={on ? 'page' : undefined}
+                  className={`adm-tab${v.value === 'trash' ? ' adm-tab--trash' : ''}${on ? ' on' : ''}`}
+                  onClick={() => {
+                    changeView(v.value)
+                    window.scrollTo({ top: 0 })
+                  }}
+                >
+                  <span className="adm-tab-ico">
+                    <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+                    {v.fresh > 0 && <i aria-label={`${v.fresh} new`}>{v.fresh > 99 ? '99+' : v.fresh}</i>}
+                  </span>
+                  <span>{v.short}</span>
+                </button>
+              )
+            })}
+          </nav>
 
           <div className="adm-main">
             <header className="adm-head">
@@ -873,11 +881,18 @@ export default function AdminPanel() {
                   onClick={() => void exportFiltered()}
                   disabled={exporting || total === 0}
                   title={hasFilters ? 'Export every enquiry matching the current filters' : 'Export every enquiry in this view'}
+                  aria-label="Export CSV"
                 >
                   <Download size={15} aria-hidden="true" />
-                  {exporting ? 'Exporting…' : 'Export CSV'}
+                  <span className="adm-hide-sm">{exporting ? 'Exporting…' : 'Export CSV'}</span>
                 </button>
-                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => void loadFresh()} disabled={loading}>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--ghost"
+                  onClick={() => void loadFresh()}
+                  disabled={loading}
+                  aria-label="Refresh"
+                >
                   <RefreshCw size={15} className={loading ? 'adm-spin' : ''} aria-hidden="true" />
                   <span className="adm-hide-sm">{loading ? 'Refreshing' : 'Refresh'}</span>
                 </button>
@@ -1008,7 +1023,7 @@ export default function AdminPanel() {
                       <div className="adm-bulk">
                         <b>{checked.size} selected</b>
                         {inTrash ? (
-                          <>
+                          <div className="adm-bulk-acts">
                             <button type="button" className="adm-chip-btn" disabled={bulkBusy} onClick={() => void restore(Array.from(checked))}>
                               <RotateCcw size={14} aria-hidden="true" /> Restore
                             </button>
@@ -1018,12 +1033,12 @@ export default function AdminPanel() {
                               </button>
                             ) : (
                               <button type="button" className="adm-chip-btn danger-solid" disabled={bulkBusy} onClick={() => void purge(Array.from(checked))}>
-                                Confirm: delete {checked.size} forever
+                                Confirm delete
                               </button>
                             )}
-                          </>
+                          </div>
                         ) : (
-                          <>
+                          <div className="adm-bulk-acts">
                             <label className="sr" htmlFor="adm-bulk-status">Set status for selected</label>
                             <select
                               id="adm-bulk-status"
@@ -1034,7 +1049,7 @@ export default function AdminPanel() {
                                 if (e.target.value) void bulkSetStatus(e.target.value as EnquiryStatus)
                               }}
                             >
-                              <option value="">Set status…</option>
+                              <option value="">Status…</option>
                               {ENQUIRY_STATUSES.map((s) => (
                                 <option key={s.value} value={s.value}>{s.label}</option>
                               ))}
@@ -1045,7 +1060,7 @@ export default function AdminPanel() {
                             <button type="button" className="adm-chip-btn danger" disabled={bulkBusy} onClick={() => void trashWithUndo(Array.from(checked))}>
                               <Trash2 size={14} aria-hidden="true" /> Trash
                             </button>
-                          </>
+                          </div>
                         )}
                         <button
                           type="button"
@@ -1149,10 +1164,13 @@ export default function AdminPanel() {
                 </div>
 
                 {selected && (
-                  <aside className={`adm-detail${mobileOpen ? ' open' : ''}`} aria-label="Enquiry details">
-                    <button type="button" className="adm-back" onClick={() => setMobileOpen(false)}>
-                      <ArrowLeft size={16} aria-hidden="true" /> Back to list
-                    </button>
+                  <aside ref={detailRef} className={`adm-detail${mobileOpen ? ' open' : ''}`} aria-label="Enquiry details">
+                    <div className="adm-sheet-bar">
+                      <button type="button" className="adm-back" onClick={() => setMobileOpen(false)}>
+                        <ArrowLeft size={18} aria-hidden="true" /> Back
+                      </button>
+                      <b>{selected.name}</b>
+                    </div>
 
                     <div className="adm-detail-top">
                       <span className="adm-avatar adm-avatar--lg" aria-hidden="true">{initials(selected.name)}</span>
@@ -1194,7 +1212,7 @@ export default function AdminPanel() {
                         <div><dt>Contact person</dt><dd>{selected.name}</dd></div>
                         <div><dt>Business type</dt><dd>{selected.businessType}</dd></div>
                         <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
-                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div><dt>Email</dt><dd><a className="adm-ellip" href={`mailto:${selected.email}`} title={selected.email}>{selected.email}</a></dd></div>
                         <div className="wide"><dt>Territory</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
                         <div className="wide">
                           <dt>Interested in</dt>
@@ -1213,7 +1231,7 @@ export default function AdminPanel() {
                       <dl className="adm-info">
                         <div className="wide"><dt>Full name</dt><dd>{selected.name}</dd></div>
                         <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
-                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div><dt>Email</dt><dd><a className="adm-ellip" href={`mailto:${selected.email}`} title={selected.email}>{selected.email}</a></dd></div>
                         <div><dt>City</dt><dd>{selected.city || 'Not specified'}</dd></div>
                         <div><dt>State</dt><dd>{selected.state || 'Not specified'}</dd></div>
                         <div><dt>Product interest</dt><dd>{selected.businessType}</dd></div>
@@ -1226,7 +1244,7 @@ export default function AdminPanel() {
                       <dl className="adm-info">
                         <div className="wide"><dt>Product interest</dt><dd>{selected.businessType}{selected.model ? ` · ${selected.model}` : ''}</dd></div>
                         <div><dt>Phone</dt><dd><a href={`tel:${selected.phone}`}>{selected.phone}</a></dd></div>
-                        <div><dt>Email</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                        <div><dt>Email</dt><dd><a className="adm-ellip" href={`mailto:${selected.email}`} title={selected.email}>{selected.email}</a></dd></div>
                         <div className="wide"><dt>Location</dt><dd>{[selected.city, selected.state].filter(Boolean).join(', ') || 'Not specified'}</dd></div>
                         <div><dt>Received</dt><dd>{formatDate(selected.createdAt)}</dd></div>
                         <div><dt>Last updated</dt><dd>{formatDate(selected.updatedAt)}</dd></div>

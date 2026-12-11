@@ -24,19 +24,20 @@ export default function ClientProviders({
       {!isAdmin && footer}
       <Toaster
         position="bottom-right"
+        containerClassName={isAdmin ? 'adm-toaster' : undefined}
         toastOptions={
           isAdmin
             ? {
                 style: {
-                  background: '#0b2416',
-                  color: '#eef4ef',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: '12px',
+                  background: '#FFFFFF',
+                  color: '#0E1A13',
+                  border: '1px solid #DDE2DA',
+                  borderRadius: '4px',
                   fontSize: '0.88rem',
-                  boxShadow: '0 18px 40px -16px rgba(0,0,0,0.85)',
+                  boxShadow: '0 1px 2px rgba(11,31,20,.06), 0 12px 30px -12px rgba(11,31,20,.25)',
                 },
-                success: { iconTheme: { primary: '#4ade80', secondary: '#03140a' } },
-                error: { iconTheme: { primary: '#ff8a73', secondary: '#03140a' } },
+                success: { iconTheme: { primary: '#1F7A2E', secondary: '#FFFFFF' } },
+                error: { iconTheme: { primary: '#C4412F', secondary: '#FFFFFF' } },
               }
             : undefined
         }
