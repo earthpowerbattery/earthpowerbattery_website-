@@ -82,7 +82,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
               <h2>Applications</h2>
               <div className="chips">{p.applications.map((a) => <span key={a}>{a}</span>)}</div>
               <p style={{ fontSize: '.82rem', color: 'var(--mut)', marginTop: -6 }}>
-                {p.category === 'storage' && 'Datasheet: compatible inverter and stationary energy-storage applications. Home backup and solar storage per the Earth Power website.'}
+                {(p.category === 'inverter' || p.category === 'ess') && 'Datasheet: compatible inverter and stationary energy-storage applications. Home backup and solar storage per the Earth Power website.'}
                 {p.category === 'highvoltage' && 'Datasheet: compatible high-voltage inverter and stationary energy-storage applications.'}
                 {p.category === 'rack' && 'Datasheet: compatible high-voltage inverter, commercial and industrial energy-storage applications.'}
                 {p.category === 'twowheeler' && 'Datasheet: compatible electric two-wheeler and scooter applications.'}

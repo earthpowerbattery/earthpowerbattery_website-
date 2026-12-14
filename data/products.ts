@@ -8,10 +8,11 @@ const JBD = 'JBD BMS (Bluetooth)'
 const ANT = 'ANT BMS + Passive Balancer (Bluetooth)'
 const TW_BMS = 'BMS with built-in active balancer (Bluetooth)'
 
-export type Category = 'storage' | 'twowheeler' | 'highvoltage' | 'rack' | 'bess'
+export type Category = 'inverter' | 'ess' | 'twowheeler' | 'highvoltage' | 'rack' | 'bess'
 
 export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
-  { id: 'storage', label: 'Inverter & ESS', blurb: '12.8 V – 51.2 V energy-storage batteries' },
+  { id: 'inverter', label: 'Inverter batteries', blurb: '12.8 V – 25.6 V inverter batteries' },
+  { id: 'ess', label: 'Energy storage systems', blurb: '25.6 V – 51.2 V ESS batteries with parallel support' },
   { id: 'highvoltage', label: 'High-voltage', blurb: '73.6 V – 102.4 V high-voltage batteries' },
   { id: 'rack', label: 'Rack systems', blurb: '121.6 V – 480 V stacked rack systems' },
   { id: 'bess', label: 'BESS', blurb: '261 kWh – 5.016 MWh liquid-cooled systems' },
@@ -38,14 +39,14 @@ interface Raw {
 }
 
 const RAW: Raw[] = [
-  // Inverter & ESS
-  { id: 'EPL121058H', cat: 'storage', v: 12.8, ah: 100, kwh: '1.280', cfg: '4S1P', bms: JBD, range: '11.2 – 14.4 V', chg: 50, dis: 70, wt: '13.0 ± 0.5 kg', dim: '215 × 182 × 370 mm', img: 'jpg' },
-  { id: 'EPL122100S', cat: 'storage', v: 12.8, ah: 200, kwh: '2.560', cfg: '4S2P', bms: JK, range: '11.2 – 14.4 V', chg: 50, dis: 100, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EPL251058H', cat: 'storage', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EP25105ESS', cat: 'storage', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, par: 15, bal: 5, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EPL252100S', cat: 'storage', v: 25.6, ah: 200, kwh: '5.120', cfg: '8S2P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 100, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
-  { id: 'EP51105ESS', cat: 'storage', v: 51.2, ah: 100, kwh: '5.120', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 50, dis: 100, par: 15, bal: 5, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
-  { id: 'EP51314ESS', cat: 'storage', v: 51.2, ah: 314, kwh: '16.076', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 80, dis: 130, par: 15, bal: 5, wt: '107 ± 1 kg', dim: '406 × 267 × 838 mm', img: 'jpg' },
+  // Inverter batteries and Energy Storage Systems (ESS)
+  { id: 'EPL121058H', cat: 'inverter', v: 12.8, ah: 100, kwh: '1.280', cfg: '4S1P', bms: JBD, range: '11.2 – 14.4 V', chg: 50, dis: 70, wt: '13.0 ± 0.5 kg', dim: '215 × 182 × 370 mm', img: 'jpg' },
+  { id: 'EPL122100S', cat: 'inverter', v: 12.8, ah: 200, kwh: '2.560', cfg: '4S2P', bms: JK, range: '11.2 – 14.4 V', chg: 50, dis: 100, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EPL251058H', cat: 'inverter', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EP25105ESS', cat: 'ess', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, par: 15, bal: 5, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EPL252100S', cat: 'inverter', v: 25.6, ah: 200, kwh: '5.120', cfg: '8S2P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 100, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
+  { id: 'EP51105ESS', cat: 'ess', v: 51.2, ah: 100, kwh: '5.120', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 50, dis: 100, par: 15, bal: 5, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
+  { id: 'EP51314ESS', cat: 'ess', v: 51.2, ah: 314, kwh: '16.076', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 80, dis: 130, par: 15, bal: 5, wt: '107 ± 1 kg', dim: '406 × 267 × 838 mm', img: 'jpg' },
   // Two-wheeler packs
   { id: 'EPL51304S', cat: 'twowheeler', v: 51.2, ah: 30, kwh: '1.536', cfg: '16S2P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '13.1 ± 0.5 kg', dim: '229 × 152 × 229 mm', img: 'png' },
   { id: 'EPL51456S', cat: 'twowheeler', v: 51.2, ah: 45, kwh: '2.304', cfg: '16S3P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '18.94 ± 1 kg', dim: '229 × 152 × 229 mm', img: 'png' },
@@ -120,7 +121,8 @@ export const TWO_WHEELER_SAFETY: string[] = [
 ]
 
 const CAT_NAME: Record<Category, string> = {
-  storage: 'LiFePO4 Energy Storage Battery',
+  inverter: 'LiFePO4 Inverter Battery',
+  ess: 'LiFePO4 Energy Storage Battery',
   twowheeler: 'LiFePO4 Two-Wheeler Battery Pack',
   highvoltage: 'LiFePO4 High-Voltage Battery',
   rack: 'LiFePO4 High-Voltage Rack Battery System',

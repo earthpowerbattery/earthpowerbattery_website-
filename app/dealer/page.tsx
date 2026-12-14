@@ -8,7 +8,7 @@ import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Become a Dealer',
-  description: `Become an Earth Power dealer for LiFePO4 batteries — ${STATS.count} models across inverter & ESS, two-wheeler, high-voltage, rack and BESS systems. Send a dealer enquiry.`,
+  description: `Become an Earth Power dealer for LiFePO4 batteries — ${STATS.count} models across inverter, ESS, two-wheeler, high-voltage, rack and BESS systems. Send a dealer enquiry.`,
 }
 
 /* All claims on this page are taken from existing site content (About, App, Warranty, product data). */
