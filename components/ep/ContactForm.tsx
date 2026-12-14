@@ -48,9 +48,22 @@ export default function ContactForm() {
     return matches.length > 0 ? matches : BUSINESS_TYPES
   }, [btShowAll, btValue])
 
+  // Type of battery chosen → only its models are offered in "Model of interest"
+  const selectedCat = useMemo(() => CATEGORIES.find((c) => c.label.toLowerCase() === btValue.trim().toLowerCase()), [btValue])
+  const modelValue = watch('model') ?? ''
+  useEffect(() => {
+    if (!selectedCat || !modelValue || modelValue === 'Custom configuration') return
+    const p = PRODUCTS.find((x) => x.id === modelValue)
+    if (p && p.category !== selectedCat.id) setValue('model', '')
+  }, [selectedCat, modelValue, setValue])
+
   useEffect(() => {
     const m = params.get('model')
-    if (m && PRODUCTS.some((p) => p.id === m)) setValue('model', m)
+    const prod = m ? PRODUCTS.find((p) => p.id === m) : undefined
+    if (prod) {
+      setValue('model', prod.id)
+      setValue('businessType', CATEGORIES.find((c) => c.id === prod.category)?.label ?? '')
+    }
     if (params.get('topic') === 'custom') setValue('model', 'Custom configuration')
   }, [params, setValue])
 
@@ -74,8 +87,8 @@ export default function ContactForm() {
   }
 
   const btField = register('businessType', {
-    required: 'Please select or enter a business type',
-    validate: (v) => v.trim().length > 0 || 'Please select or enter a business type',
+    required: 'Please select or enter a type of battery',
+    validate: (v) => v.trim().length > 0 || 'Please select or enter a type of battery',
   })
 
   const onSubmit = async (d: F, event?: React.BaseSyntheticEvent) => {
@@ -174,14 +187,14 @@ export default function ContactForm() {
         <input id="fp" inputMode="numeric" autoComplete="tel" placeholder="10-digit number" className={errors.phone ? 'bad' : ''} {...register('phone', { required: 'Please enter your phone number', validate: (v) => /^[0-9]{10}$/.test(v.replace(/[\s\-()]/g, '').replace(/^\+?91/, '')) || 'Enter a 10-digit phone number' })} /><Err m={errors.phone?.message} /></div>
       <div className="fld"><label htmlFor="fe">Email Address *</label>
         <input id="fe" type="email" autoComplete="email" className={errors.email ? 'bad' : ''} {...register('email', { required: 'Please enter your email', validate: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Enter a valid email address' })} /><Err m={errors.email?.message} /></div>
-      <div className="fld"><label htmlFor="fb">Business Type *</label>
+      <div className="fld"><label htmlFor="fb">Type of Battery *</label>
         <div className="combo" ref={comboRef}>
           <input
             id="fb"
             type="text"
             role="combobox"
             autoComplete="off"
-            placeholder="Select or type business type"
+            placeholder="Select type of battery"
             aria-autocomplete="list"
             aria-expanded={btOpen}
             aria-controls="fb-listbox"
@@ -233,7 +246,7 @@ export default function ContactForm() {
           <button
             type="button"
             className="combo-toggle"
-            aria-label={btOpen ? 'Hide business type options' : 'Show business type options'}
+            aria-label={btOpen ? 'Hide type of battery options' : 'Show type of battery options'}
             aria-expanded={btOpen}
             tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
@@ -248,7 +261,7 @@ export default function ContactForm() {
             </svg>
           </button>
           {btOpen && (
-            <ul id="fb-listbox" className="combo-list" role="listbox" aria-label="Business Type options">
+            <ul id="fb-listbox" className="combo-list" role="listbox" aria-label="Type of battery options">
               {filteredTypes.map((opt, idx) => {
                 const selected = btValue.trim().toLowerCase() === opt.toLowerCase()
                 return (
@@ -272,7 +285,7 @@ export default function ContactForm() {
                 )
               })}
               <li className="combo-hint" role="presentation">
-                Or type your own business type above
+                Or type your own above
               </li>
             </ul>
           )}
@@ -282,10 +295,19 @@ export default function ContactForm() {
         <input id="fc" autoComplete="address-level2" className={errors.city ? 'bad' : ''} {...register('city', { required: 'Please enter your city', validate: (v) => v.trim().length > 0 || 'Please enter your city' })} /><Err m={errors.city?.message} /></div>
       <div className="fld"><label htmlFor="fs">State *</label>
         <input id="fs" autoComplete="address-level1" className={errors.state ? 'bad' : ''} {...register('state', { required: 'Please enter your state', validate: (v) => v.trim().length > 0 || 'Please enter your state' })} /><Err m={errors.state?.message} /></div>
-      <div className="fld full"><label htmlFor="fmod">Model of interest (optional)</label>
+      <div className="fld full"><label htmlFor="fmod">Model of interest</label>
         <select id="fmod" {...register('model')}>
-          <option value="">Not sure yet</option>
-          {PRODUCTS.map((p) => <option key={p.id} value={p.id}>{p.id} — {p.voltage}, {p.capacity}</option>)}
+          <option value="">None</option>
+          {/* Shows only the models of the selected type of battery (all types until one is chosen) */}
+          {(selectedCat ? [selectedCat] : CATEGORIES).map((c) => (
+            <optgroup key={c.id} label={`${c.label} — ${c.blurb}`}>
+              {PRODUCTS.filter((p) => p.category === c.id).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id} — {p.category === 'bess' ? `BESS, ${p.energy}` : `${p.voltage} battery, ${p.capacity}`}
+                </option>
+              ))}
+            </optgroup>
+          ))}
           <option value="Custom configuration">Custom configuration</option>
         </select></div>
       <div className="fld full"><label htmlFor="fm">Message *</label>
