@@ -112,6 +112,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ============ BECOME A DEALER BANNER ============ */}
+      <section className="dealer-banner dark" id="become-a-dealer" aria-label="Become an Earth Power dealer">
+        <div className="wrap">
+          <div className="dealer-banner-in">
+            <div className="dealer-banner-copy">
+              <div className="eyebrow">Dealership opportunity</div>
+              <h2>Become an <span className="hl">Earth Power</span> dealer</h2>
+              <p>An Earth Power dealer sells our LiFePO4 range to customers in their region and is part of how every battery is registered and protected. Partner with us and see how the process works.</p>
+            </div>
+            <div className="dealer-banner-cta">
+              <Link href="/dealer" className="btn btn-primary">Become a Dealer <Arrow /></Link>
+              <Link href="/dealer#why-partner" className="btn btn-outline dark">Why partner with us</Link>
+            </div>
+          </div>
+          <ol className="dealer-steps">
+            <li><b>Full range</b><span>{STATS.count} LiFePO4 models, with a datasheet for every model.</span></li>
+            <li><b>Send an enquiry</b><span>Share your business details and the categories you&apos;re interested in.</span></li>
+            <li><b>We respond</b><span>We respond to all dealer enquiries within 24 hours.</span></li>
+            <li><b>Dealer code</b><span>Customers register their warranty with your dealer code.</span></li>
+          </ol>
+        </div>
+      </section>
+
       {/* ============ LFP ============ */}
       <section className="sec" id="tech-home">
         <div className="wrap">

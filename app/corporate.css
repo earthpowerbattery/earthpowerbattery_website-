@@ -1008,6 +1008,25 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
   .qr-strip-cta .btn{flex:1 1 auto;justify-content:center}
 }
 
+/* Become a Dealer banner (home) */
+.dealer-banner{background:linear-gradient(100deg,var(--ink-2) 0%,#0F2E1C 60%,#12391F 100%);border-top:1px solid var(--d-line);border-bottom:1px solid var(--d-line);padding:clamp(32px,5vw,56px) 0}
+.dealer-banner-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:center}
+.dealer-banner-copy .eyebrow{margin-bottom:10px}
+.dealer-banner-copy h2{font-size:clamp(1.4rem,2.8vw,2.1rem);margin-bottom:10px}
+.dealer-banner-copy p{color:var(--d-tx-2);max-width:62ch;font-size:1rem}
+.dealer-banner-cta{display:flex;flex-wrap:wrap;gap:10px}
+.dealer-steps{list-style:none;margin:clamp(24px,3vw,36px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:ds}
+.dealer-steps li{counter-increment:ds;background:rgba(255,255,255,.04);border:1px solid var(--d-line);border-radius:var(--r-2);padding:18px 18px 16px}
+.dealer-steps li::before{content:counter(ds,decimal-leading-zero);display:block;font-family:var(--font-mono,monospace);font-size:.72rem;letter-spacing:.12em;color:var(--green-2,#4ADE80);margin-bottom:8px}
+.dealer-steps b{display:block;color:#fff;font-size:1rem;margin-bottom:4px}
+.dealer-steps span{color:var(--d-tx-2);font-size:.9rem;line-height:1.5}
+@media (max-width:1000px){.dealer-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .dealer-banner-in{grid-template-columns:minmax(0,1fr)}
+  .dealer-banner-cta .btn{flex:1 1 auto;justify-content:center}
+}
+@media (max-width:480px){.dealer-steps{grid-template-columns:minmax(0,1fr)}}
+
 /* ---------- warranty form: hints + invoice picker ---------- */
 .wf-hint{font-size:.78rem;color:var(--brand-700)}
 .f textarea{width:100%}
