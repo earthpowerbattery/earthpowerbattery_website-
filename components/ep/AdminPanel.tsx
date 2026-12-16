@@ -382,6 +382,72 @@ export default function AdminPanel() {
     }
   }, [mobileOpen])
 
+  // Mobile detail sheet: swipe down to close. Only starts when the sheet is scrolled to the
+  // top (or on the Back bar), so swiping further down the page still scrolls normally.
+  useEffect(() => {
+    const sheet = detailRef.current
+    if (!mobileOpen || !sheet) return
+    let startX = 0
+    let startY = 0
+    let startTime = 0
+    let offset = 0
+    let armed = false
+    let dragging = false
+
+    const reset = () => {
+      armed = false
+      dragging = false
+      offset = 0
+      sheet.style.transition = ''
+      sheet.style.transform = ''
+    }
+    const onStart = (e: TouchEvent) => {
+      reset()
+      if (e.touches.length !== 1 || !isCompactLayout()) return
+      const t = e.target as HTMLElement
+      const onBar = !!t.closest('.adm-sheet-bar')
+      const inScrolledField = t.tagName === 'TEXTAREA' && t.scrollTop > 0
+      armed = onBar || (sheet.scrollTop <= 0 && !inScrolledField)
+      startX = e.touches[0].clientX
+      startY = e.touches[0].clientY
+      startTime = e.timeStamp
+    }
+    const onMove = (e: TouchEvent) => {
+      if (!armed) return
+      if (e.touches.length !== 1) return reset()
+      const dx = e.touches[0].clientX - startX
+      const dy = e.touches[0].clientY - startY
+      if (!dragging) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        // Sideways or upward gesture: leave it to the browser
+        if (dy <= Math.abs(dx)) return reset()
+        dragging = true
+        sheet.style.transition = 'none'
+      }
+      if (e.cancelable) e.preventDefault()
+      offset = Math.max(0, dy)
+      sheet.style.transform = `translateY(${offset}px)`
+    }
+    const onEnd = (e: TouchEvent) => {
+      const flick = offset > 40 && offset / Math.max(1, e.timeStamp - startTime) > 0.5
+      const close = dragging && (offset > 120 || flick)
+      reset()
+      if (close) setMobileOpen(false)
+    }
+
+    sheet.addEventListener('touchstart', onStart, { passive: true })
+    sheet.addEventListener('touchmove', onMove, { passive: false })
+    sheet.addEventListener('touchend', onEnd)
+    sheet.addEventListener('touchcancel', reset)
+    return () => {
+      sheet.removeEventListener('touchstart', onStart)
+      sheet.removeEventListener('touchmove', onMove)
+      sheet.removeEventListener('touchend', onEnd)
+      sheet.removeEventListener('touchcancel', reset)
+      reset()
+    }
+  }, [mobileOpen, selId])
+
   // Keyboard: "/" focuses search, Escape closes the sheet or clears the selection
   useEffect(() => {
     if (!authenticated) return
