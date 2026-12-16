@@ -1071,3 +1071,30 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
   .util .l a{min-height:28px}
   .fbot div a{display:inline-flex;align-items:center;min-height:34px}
 }
+
+/* ---------- phone layout ---------- */
+@media (max-width:640px){
+  /* stacked buttons and fields share one width */
+  .cta-row .btn{flex:1 1 100%;justify-content:center}
+  .tools input,.tools select{width:100%}
+  .tools .search,.tools select{flex:1 1 100%}
+
+  /* product cards: photo beside the details, so the catalogue is quicker to scan */
+  .pcard:not([hidden]){display:grid;grid-template-columns:clamp(104px,32vw,180px) minmax(0,1fr)}
+  .pcard .ph{aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line);overflow:hidden}
+  .pcard .ph img{padding:8px}
+  .pcard .vtag{left:8px;top:8px;padding:3px 6px}
+  .pcard .pb{padding:14px 12px;min-width:0}
+  .pcard .mod{font-size:1.08rem;overflow-wrap:anywhere}
+  .pcard .sp3{display:block;margin:10px 0}
+  .pcard .sp3>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0}
+  .pcard .sp3>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .pcard .sp3 b{font-size:.84rem;text-align:right}
+  .pcard .chips{margin-bottom:10px}
+  .pcard .acts .btn{padding:8px;font-size:.8rem}
+
+  /* footer: the two link lists sit side by side, contact details below them */
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .fgrid>div:nth-child(3){grid-column:1/-1;order:1}
+}

@@ -22,7 +22,7 @@ export default function ProductCard({
           alt={`Earth Power ${p.id} LiFePO4 battery`}
           width={600}
           height={600}
-          sizes="(max-width: 640px) 100vw, (max-width: 1180px) 50vw, 25vw"
+          sizes="(max-width: 640px) 32vw, (max-width: 1180px) 50vw, 25vw"
           priority={priority}
           style={{ objectFit: 'contain' }}
         />

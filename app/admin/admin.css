@@ -558,7 +558,7 @@
 .adm-item.checked { background: #F6FBF4; border-color: #A9D8A6; }
 .adm-item:has(.adm-item-main:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-.adm-item-main { flex: 1; min-width: 0; display: grid; gap: 3px; text-align: left; color: inherit; outline: none; }
+.adm-item-main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; text-align: left; color: inherit; outline: none; }
 .adm-item-main::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .adm-pick { position: relative; z-index: 2; flex: none; width: 40px; height: 40px; border-radius: var(--r); }
 .adm-pick .adm-avatar { transition: opacity .15s; }
@@ -1082,4 +1082,17 @@
 @media (prefers-reduced-motion: reduce) {
   .adm-live, .adm-spin, .adm-new-pill, .adm-skel-av, .adm-skel-lines i { animation: none !important; }
   .adm-detail, .adm-stat, .adm-stat-bar i, .adm-item, .adm-btn, .adm-signin-arrow { transition: none !important; }
+}
+
+/* ---------- phone layout ---------- */
+@media (max-width: 640px) {
+  /* all five counts visible at once, three per row */
+  .adm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .adm-stat { min-width: 0; border-bottom: 1px solid var(--line); }
+  .adm-stat:nth-child(3n + 1) { padding-left: 16px; }
+  .adm-stat:nth-child(3n) { border-right: 0; }
+  .adm-stat small { gap: 6px; letter-spacing: .02em; white-space: nowrap; }
+
+  /* show the whole email address instead of cutting it off */
+  .adm-info .adm-ellip { white-space: normal; overflow-wrap: anywhere; }
 }

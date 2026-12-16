@@ -996,7 +996,7 @@ export default function AdminPanel() {
                   ref={searchRef}
                   id="adm-q"
                   type="search"
-                  placeholder="Search name, business, email, phone, city, message…"
+                  placeholder="Search name, phone, city…"
                   value={qInput}
                   onChange={(e) => setQInput(e.target.value)}
                 />
@@ -1014,7 +1014,7 @@ export default function AdminPanel() {
               <div className="adm-filter">
                 <label className="sr" htmlFor="adm-biz">Filter by business type</label>
                 <select id="adm-biz" value={bizFilter} onChange={(e) => setBizFilter(e.target.value)}>
-                  <option value="all">All business types</option>
+                  <option value="all">All types</option>
                   {businessOptions.map((b) => (
                     <option key={b} value={b}>{b}</option>
                   ))}
