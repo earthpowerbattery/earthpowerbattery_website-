@@ -17,7 +17,7 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   return {
     title: p.category === 'bess' ? `${p.energy} ${p.name}` : `${p.id} — ${p.voltage} ${p.capacity} ${p.name}`,
     description: p.category === 'bess'
-      ? `Earth Power ${p.name} — ${p.energy}, ${p.headline[1][1]}, ${p.voltage}. Liquid-cooled LFP battery energy storage system. Download the BESS catalogue (PDF).`
+      ? `Earth Power ${p.name} — ${p.energy}, ${p.headline[1][1]}, ${p.voltage}. Liquid-cooled LFP battery energy storage system. Download the datasheet (PDF).`
       : `Earth Power ${p.id}: ${p.voltage}, ${p.capacity}, ${p.energy} LiFePO4 battery with Bluetooth BMS. Download the datasheet (PDF).`,
   }
 }
@@ -86,7 +86,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                 {p.category === 'highvoltage' && 'Datasheet: compatible high-voltage inverter and stationary energy-storage applications.'}
                 {p.category === 'rack' && 'Datasheet: compatible high-voltage inverter, commercial and industrial energy-storage applications.'}
                 {p.category === 'twowheeler' && 'Datasheet: compatible electric two-wheeler and scooter applications.'}
-                {p.category === 'bess' && 'Application areas as listed in the Earth Power BESS catalogue.'}
+                {p.category === 'bess' && 'Application areas as listed in the Earth Power BESS datasheet and catalogue.'}
               </p>
 
               {p.highVoltage && (

@@ -1,6 +1,6 @@
 /**
  * Earth Power catalogue. Every value comes from the model's datasheet PDF
- * (public/datasheets). Fields a datasheet does not state are left undefined and not shown.
+ * (public/datasheets). BESS 418 / 2,508 / 5,016 kWh use extracts of the BESS catalogue. Fields a datasheet does not state are left undefined and not shown.
  * Warranty durations are intentionally not published on the website.
  */
 const JK = 'JK BMS + Active Balancer (Bluetooth)'
@@ -40,24 +40,24 @@ interface Raw {
 
 const RAW: Raw[] = [
   // Inverter batteries and Energy Storage Systems (ESS)
-  { id: 'EPL121058H', cat: 'inverter', v: 12.8, ah: 100, kwh: '1.280', cfg: '4S1P', bms: JBD, range: '11.2 – 14.4 V', chg: 50, dis: 70, wt: '13.0 ± 0.5 kg', dim: '215 × 182 × 370 mm', img: 'jpg' },
-  { id: 'EPL122100S', cat: 'inverter', v: 12.8, ah: 200, kwh: '2.560', cfg: '4S2P', bms: JK, range: '11.2 – 14.4 V', chg: 50, dis: 100, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EPL251058H', cat: 'inverter', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EP25105ESS', cat: 'ess', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, par: 15, bal: 5, wt: '24.7 ± 1 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
-  { id: 'EPL252100S', cat: 'inverter', v: 25.6, ah: 200, kwh: '5.120', cfg: '8S2P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 100, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
-  { id: 'EP51105ESS', cat: 'ess', v: 51.2, ah: 100, kwh: '5.120', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 50, dis: 100, par: 15, bal: 5, wt: '47.3 ± 1 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
-  { id: 'EP51314ESS', cat: 'ess', v: 51.2, ah: 314, kwh: '16.076', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 80, dis: 130, par: 15, bal: 5, wt: '107 ± 1 kg', dim: '406 × 267 × 838 mm', img: 'jpg' },
+  { id: 'EPL121058H', cat: 'inverter', v: 12.8, ah: 100, kwh: '1.280', cfg: '4S1P', bms: JBD, range: '11.2 – 14.4 V', chg: 50, dis: 70, wt: '13.0 ± 3 kg', dim: '215 × 182 × 370 mm', img: 'jpg' },
+  { id: 'EPL122100S', cat: 'inverter', v: 12.8, ah: 200, kwh: '2.560', cfg: '4S2P', bms: JK, range: '11.2 – 14.4 V', chg: 50, dis: 100, wt: '24.7 ± 3 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EPL251058H', cat: 'inverter', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, wt: '24.7 ± 3 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EP25105ESS', cat: 'ess', v: 25.6, ah: 100, kwh: '2.560', cfg: '8S1P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 80, par: 15, bal: 5, wt: '24.7 ± 3 kg', dim: '375 × 177 × 385 mm', img: 'jpg' },
+  { id: 'EPL252100S', cat: 'inverter', v: 25.6, ah: 200, kwh: '5.120', cfg: '8S2P', bms: JK, range: '22.4 – 28.8 V', chg: 50, dis: 100, wt: '47.3 ± 3 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
+  { id: 'EP51105ESS', cat: 'ess', v: 51.2, ah: 100, kwh: '5.120', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 50, dis: 100, par: 15, bal: 5, wt: '47.3 ± 3 kg', dim: '380 × 175 × 650 mm', img: 'jpg' },
+  { id: 'EP51314ESS', cat: 'ess', v: 51.2, ah: 314, kwh: '16.076', cfg: '16S1P', bms: JK, range: '44.8 – 57.6 V', chg: 80, dis: 130, par: 15, bal: 5, wt: '107 ± 5 kg', dim: '406 × 267 × 838 mm', img: 'jpg' },
   // Two-wheeler packs
-  { id: 'EPL51304S', cat: 'twowheeler', v: 51.2, ah: 30, kwh: '1.536', cfg: '16S2P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '13.1 ± 0.5 kg', dim: '229 × 152 × 229 mm', img: 'png' },
-  { id: 'EPL51456S', cat: 'twowheeler', v: 51.2, ah: 45, kwh: '2.304', cfg: '16S3P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '18.94 ± 1 kg', dim: '229 × 152 × 229 mm', img: 'png' },
-  { id: 'EPL60304S', cat: 'twowheeler', v: 60.8, ah: 30, kwh: '1.824', cfg: '19S2P', bms: TW_BMS, range: '53.2 – 68.4 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '15.4 ± 0.5 kg', dim: '229 × 152 × 267 mm', img: 'png' },
+  { id: 'EPL51304S', cat: 'twowheeler', v: 51.2, ah: 30, kwh: '1.536', cfg: '16S2P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '13.1 ± 3 kg', dim: '229 × 152 × 229 mm', img: 'png' },
+  { id: 'EPL51456S', cat: 'twowheeler', v: 51.2, ah: 45, kwh: '2.304', cfg: '16S3P', bms: TW_BMS, range: '44.8 – 57.6 V', chg: 20, dis: 40, peak: '50 A / 10 s', wt: '18.94 ± 3 kg', dim: '229 × 152 × 318 mm', img: 'png' },
+  { id: 'EPL60304S', cat: 'twowheeler', v: 60.8, ah: 30, kwh: '1.824', cfg: '19S2P', bms: TW_BMS, range: '53.2 – 68.4 V', chg: 15, dis: 40, peak: '50 A / 10 s', wt: '15.4 ± 3 kg', dim: '229 × 152 × 267 mm', img: 'png' },
   { id: 'EPL60456S', cat: 'twowheeler', v: 60.8, ah: 45, kwh: '2.736', cfg: '19S3P', bms: TW_BMS, range: '53.2 – 68.4 V', chg: 20, dis: 60, dim: '229 × 152 × 387 mm', img: 'png' },
   { id: 'EPL73304S', cat: 'twowheeler', v: 73.6, ah: 30, kwh: '2.208', cfg: '23S2P', bms: TW_BMS, range: '64.4 – 82.8 V', chg: 15, dis: 40, peak: '50 A / 10 s', dim: '229 × 152 × 318 mm', img: 'png' },
   { id: 'EPL73456S', cat: 'twowheeler', v: 73.6, ah: 45, kwh: '3.312', cfg: '23S3P', bms: TW_BMS, range: '64.4 – 82.8 V', chg: 20, dis: 60, img: 'png' },
   // High-voltage batteries
-  { id: 'EPL731050S', cat: 'highvoltage', v: 73.6, ah: 100, kwh: '7.360', cfg: '23S1P', bms: JK, range: '69.0 – 81.7 V', chg: 40, dis: 70, wt: '65 ± 3 kg', img: 'jpg' },
-  { id: 'EPL961050S', cat: 'highvoltage', v: 96, ah: 100, kwh: '9.600', cfg: '30S1P', bms: JK, range: '90.0 – 106.5 V', chg: 40, dis: 70, wt: '80 ± 1 kg', dim: '615 × 550 × 280 mm', img: 'jpg' },
-  { id: 'EPL1021050S', cat: 'highvoltage', v: 102.4, ah: 100, kwh: '10.240', cfg: '32S1P', bms: JK, range: '96.0 – 113.6 V', chg: 40, dis: 70, wt: '85 ± 3 kg', img: 'jpg' },
+  { id: 'EPL731050S', cat: 'highvoltage', v: 73.6, ah: 100, kwh: '7.360', cfg: '23S1P', bms: JK, range: '69.0 – 81.7 V', chg: 40, dis: 70, wt: '65 ± 5 kg', img: 'jpg' },
+  { id: 'EPL961050S', cat: 'highvoltage', v: 96, ah: 100, kwh: '9.600', cfg: '30S1P', bms: JK, range: '90.0 – 106.5 V', chg: 40, dis: 70, wt: '80 ± 5 kg', dim: '615 × 550 × 280 mm', img: 'jpg' },
+  { id: 'EPL1021050S', cat: 'highvoltage', v: 102.4, ah: 100, kwh: '10.240', cfg: '32S1P', bms: JK, range: '96.0 – 113.6 V', chg: 40, dis: 70, wt: '85 ± 5 kg', img: 'jpg' },
   // Rack systems
   { id: 'EP1211050S', cat: 'rack', v: 121.6, ah: 100, kwh: '12.160', cfg: '38S1P', bms: ANT, range: '114.0 – 133.0 V', chg: 40, dis: 70, img: 'jpg' },
   { id: 'EP1821050S', cat: 'rack', v: 182.4, ah: 100, kwh: '18.240', cfg: '57S1P', bms: ANT, range: '171.0 – 199.5 V', chg: 40, dis: 70, img: 'jpg' },
@@ -290,7 +290,6 @@ function build(r: Raw): Product {
 /* systems are identified by their rated energy and link to the        */
 /* catalogue itself.                                                   */
 /* ------------------------------------------------------------------ */
-const CATALOGUE = '/catalogues/EarthPower-BESS-Catalogue.pdf'
 const CELL: [string, string] = ['Cell', 'LFP, 314 Ah']
 const BESS_APPS = [
   'Solar self-consumption',
@@ -301,7 +300,7 @@ const BESS_APPS = [
   'Microgrids & remote sites',
 ]
 const BESS_NOTE =
-  'Specifications are as published in the Earth Power BESS catalogue. Contact Earth Power for project-specific configuration, certification documents, site requirements and commissioning.'
+  'Specifications are as published in the Earth Power BESS datasheet or catalogue. Contact Earth Power for project-specific configuration, certification documents, site requirements and commissioning.'
 
 function bess(o: {
   id: string
@@ -315,6 +314,8 @@ function bess(o: {
   chips: string[]
   features: string[]
   specs: [string, string][]
+  /** True when the system has its own full datasheet; otherwise a catalogue extract is offered. */
+  full?: boolean
 }): Product {
   return {
     id: o.id,
@@ -330,9 +331,9 @@ function bess(o: {
     maxVoltage: '',
     jk: false,
     image: `/products/${o.image}.jpg`,
-    datasheet: CATALOGUE,
-    datasheetName: 'EarthPower BESS Catalogue.pdf',
-    datasheetLabel: 'Download BESS Catalogue (PDF)',
+    datasheet: `/datasheets/EarthPower-${o.id}-Datasheet.pdf`,
+    datasheetName: `EarthPower ${o.id} ${o.full ? 'Datasheet' : 'Datasheet (catalogue extract)'}.pdf`,
+    datasheetLabel: o.full ? 'Download Datasheet (PDF)' : 'Download Datasheet extract (PDF)',
     headline: [
       ['Rated energy', o.energy],
       ['Rated power', o.power],
@@ -356,6 +357,7 @@ function bess(o: {
 const BESS_PRODUCTS: Product[] = [
   bess({
     id: 'BESS-261kWh',
+    full: true,
     name: 'Liquid-Cooled C&I Outdoor Cabinet',
     kwh: '261',
     energy: '261 kWh',
@@ -372,12 +374,14 @@ const BESS_PRODUCTS: Product[] = [
       CELL,
       ['Battery configuration', '1P260S · 5 × 1P52S packs'],
       ['Rated DC voltage', '832 V (715 – 936 V)'],
+      ['Cycle life', '8,000 cycles (0.5C, 5–95% SOC, 70% SOH)'],
       ['Rated AC voltage', '400 V ±15%'],
       ['PCS max. efficiency', '98.5%'],
       ['AC–AC round-trip efficiency', '≥ 86% incl. auxiliary'],
       ['Cooling · fire protection', 'Liquid · aerosol'],
       ['Protection · corrosion', 'IP55 · C3 (C4/C5 on request)'],
       ['Ambient temperature', '−30 to 55 °C (derating above 45 °C)'],
+      ['Altitude', '≤ 4,000 m (derating above 2,000 m)'],
       ['Dimensions (W × D × H)', '1,035 × 1,400 × 2,350 mm'],
       ['Weight', '≈ 2.5 t'],
     ],
@@ -412,6 +416,7 @@ const BESS_PRODUCTS: Product[] = [
   }),
   bess({
     id: 'BESS-1044kWh',
+    full: true,
     name: 'All-in-One 10-ft Plug-and-Play AC System',
     kwh: '1044',
     energy: '1.044 MWh',
@@ -434,6 +439,7 @@ const BESS_PRODUCTS: Product[] = [
       ['Fire protection', 'Detection, aerosol suppression, ventilation, water interface'],
       ['Protection · corrosion', 'IP55 · C4 (C5 optional)'],
       ['Operating temperature', '−30 to 55 °C (derating above 45 °C)'],
+      ['Altitude', '≤ 4,000 m (derating above 2,000 m)'],
       ['Dimensions (L × W × H)', '2,991 × 2,438 × 2,896 mm'],
       ['Weight', '16 t'],
     ],

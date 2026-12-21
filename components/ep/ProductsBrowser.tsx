@@ -54,7 +54,7 @@ const ROWS: { group?: string; label: string; get: (p: P) => Cell }[] = [
     group: 'Documents',
     label: 'Datasheet / catalogue',
     get: (p) => (
-      <a className="link" href={p.datasheet} download={p.datasheetName}>{isBess(p) ? 'Catalogue PDF' : 'PDF'}</a>
+      <a className="link" href={p.datasheet} download={p.datasheetName}>PDF</a>
     ),
   },
 ]
