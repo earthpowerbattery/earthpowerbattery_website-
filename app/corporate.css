@@ -999,6 +999,16 @@ button.app-phone-btn:hover .app-phone-hint,button.app-phone-btn:focus-visible .a
 .qr-strip-copy h2{font-size:clamp(1.3rem,2.4vw,1.9rem);margin-bottom:8px}
 .qr-strip-copy p{color:var(--d-tx-2);max-width:60ch;font-size:.98rem}
 .qr-strip-cta{display:flex;flex-wrap:wrap;gap:10px}
+.qr-strip-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:clamp(20px,3vw,28px)}
+.qr-strip-head .eyebrow{margin-bottom:10px}
+.qr-strip-head h2{font-size:clamp(1.3rem,2.4vw,1.9rem);margin:0}
+.qr-strip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.qr-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:center;padding:clamp(16px,2vw,24px);border:1px solid var(--d-line);border-radius:var(--r-2);background:rgba(255,255,255,.03)}
+.qr-card img{width:clamp(104px,10vw,132px);height:auto;background:#fff;padding:10px;border-radius:var(--r-2);box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
+.qr-card-copy h3{font-size:1.15rem;margin:0 0 6px}
+.qr-card-copy p{color:var(--d-tx-2);font-size:.95rem;margin:0 0 14px}
+@media (max-width:860px){.qr-strip-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.qr-card{grid-template-columns:minmax(0,1fr);justify-items:start}}
 @media (max-width:900px){
   .qr-strip-in{grid-template-columns:auto minmax(0,1fr)}
   .qr-strip-cta{grid-column:1/-1}

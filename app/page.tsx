@@ -47,16 +47,29 @@ export default function HomePage() {
       {/* ============ APP QR STRIP (top of page, easy to find) ============ */}
       <section className="qr-strip dark" id="get-the-app" aria-label="Download the EarthPower app">
         <div className="wrap">
-          <div className="qr-strip-in">
-            <Image src={APP_LINKS.playStoreQr} alt="Scan to get the EarthPower Battery app on Google Play" width={132} height={132} priority />
-            <div className="qr-strip-copy">
-              <div className="eyebrow">EarthPower Battery app</div>
+          <div className="qr-strip-head">
+            <div>
+              <div className="eyebrow">EarthPower Battery apps</div>
               <h2>Now available on Google Play</h2>
-              <p>Scan the QR code or tap the button to get the EarthPower Battery Android app: live battery monitoring over Bluetooth.</p>
             </div>
-            <div className="qr-strip-cta">
-              <PlayBadge />
-              <Link href="/app" className="btn btn-outline">App details <Arrow /></Link>
+            <Link href="/app" className="btn btn-outline">App details <Arrow /></Link>
+          </div>
+          <div className="qr-strip-grid">
+            <div className="qr-card">
+              <Image src={APP_LINKS.playStoreQr} alt="Scan to get the EarthPower Battery customer app on Google Play" width={132} height={132} priority />
+              <div className="qr-card-copy">
+                <h3>Customer app</h3>
+                <p>Live battery monitoring over Bluetooth, warranty and support.</p>
+                <PlayBadge />
+              </div>
+            </div>
+            <div className="qr-card">
+              <Image src={APP_LINKS.dealerPlayStoreQr} alt="Scan to get the EarthPower Battery dealer app on Google Play" width={132} height={132} priority />
+              <div className="qr-card-copy">
+                <h3>Dealer app</h3>
+                <p>Register sales, track shipments and manage customer registrations.</p>
+                <PlayBadge href={APP_LINKS.dealerPlayStore} label="Get EarthPower Dealer App on Google Play" />
+              </div>
             </div>
           </div>
         </div>
@@ -167,7 +180,8 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="cta-row" style={{ marginTop: 32 }}>
-                <PlayBadge />
+                <PlayBadge label="Get EarthPower Battery customer app on Google Play" />
+                <PlayBadge href={APP_LINKS.dealerPlayStore} label="Get EarthPower Dealer App on Google Play" />
                 <Link href="/app" className="btn btn-outline dark">
                   Explore App Listing <Arrow />
                 </Link>
