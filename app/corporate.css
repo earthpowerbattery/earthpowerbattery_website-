@@ -525,8 +525,15 @@ html:not(.js) .rv{opacity:1;transform:none}
 .util .r{display:none}
 /* all screen sizes: one row that scrolls as a ticker instead of wrapping */
 .util .wrap{width:100%;padding:6px 0;flex-wrap:nowrap;justify-content:flex-start;overflow:hidden}
-.util .l{flex:none;flex-wrap:nowrap;gap:0;width:max-content;animation:util-ticker 18s linear infinite}
-.util-set,.util-copy{display:flex;flex:none;justify-content:space-around;gap:28px;min-width:100vw;padding-right:28px;white-space:nowrap}
+.util .l{flex:none;flex-wrap:nowrap;gap:0;width:max-content;animation:util-ticker 50s linear infinite}
+.util-set,.util-copy{display:flex;flex:none;align-items:center;gap:0;white-space:nowrap}
+/* diamond divider after every item (also the last, so the loop joins seamlessly) */
+.util-set>*::after{content:"";flex:none;width:5px;height:5px;margin:0 30px;background:var(--signal);opacity:.55;transform:rotate(45deg)}
+.util-set>*{font-size:.82rem;letter-spacing:.01em}
+.util a{color:#fff}
+.util-set>span{color:var(--d-tx-2)}
+.util{background:linear-gradient(90deg,#0b1a12,var(--ink) 50%,#0b1a12);border-bottom:1px solid rgba(255,255,255,.06)}
+.util .wrap{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
 /* pause while touched or hovered so the links are easy to tap */
 .util .wrap:hover .l,.util .wrap:active .l{animation-play-state:paused}
 /* keyboard users: stop, and let the focused link scroll into view */
@@ -534,9 +541,7 @@ html:not(.js) .rv{opacity:1;transform:none}
 .util .wrap:has(:focus-visible) .l{animation:none}
 @keyframes util-ticker{to{transform:translateX(-50%)}}
 /* wider screens travel further per loop, so give them longer to keep a similar pace */
-@media (min-width:641px) and (max-width:1100px){.util .l{animation-duration:28s}}
 /* desktop: items sit close together and keep a calm pace */
-@media (min-width:1101px){.util .l{animation-duration:40s}.util-set,.util-copy{justify-content:flex-start;gap:56px;padding-right:56px}}
 @media (max-width:640px){
   .util .wrap{font-size:.74rem}
   .util .addr-full{display:none}

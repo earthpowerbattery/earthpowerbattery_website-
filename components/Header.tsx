@@ -9,7 +9,7 @@ import { NAV, SITE } from '@/lib/site'
 const isActive = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(href + '/')
 
-/** The contact strip items. Rendered twice so the ticker can loop without a gap. */
+/** The contact strip items. Rendered four times so the ticker always fills the bar and loops without a gap. */
 function ContactItems({ copy = false }: { copy?: boolean }) {
   const tab = copy ? -1 : undefined
   return (
@@ -85,6 +85,8 @@ export default function Header() {
         <div className="wrap">
           <div className="l">
             <ContactItems />
+            <ContactItems copy />
+            <ContactItems copy />
             <ContactItems copy />
           </div>
         </div>
