@@ -37,7 +37,7 @@ export default function DealerPage() {
             <Reveal className="body">
               <p className="big">Earth Power is building the foundation for India&apos;s sustainable transportation and energy-storage future, one cell at a time.</p>
               <p>Our range covers {STATS.count} LiFePO4 models — inverter &amp; ESS, two-wheeler, high-voltage, rack and BESS systems — from {STATS.voltageRange}, with a datasheet for every model.</p>
-              <p>Authorised dealers are part of how every Earth Power battery is recorded and protected: customers register their warranty with the dealer&apos;s code, and the upcoming EarthPower Dealer App is designed for battery and customer registration, shipment management and notifications.</p>
+              <p>Authorised dealers are part of how every Earth Power battery is recorded and protected: customers register their warranty with the dealer&apos;s code, and the EarthPower Dealer App, now on Google Play, is built for battery and customer registration, shipment management and notifications.</p>
             </Reveal>
           </div>
           <Reveal className="dl2">

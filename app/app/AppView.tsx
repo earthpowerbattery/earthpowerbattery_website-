@@ -50,7 +50,7 @@ export function AppView() {
             <span>/</span>
             <Link href="/technology">Technology</Link>
             <span>/</span>
-            <b>{activeTab === 'customer' ? 'EarthPower Battery (Customer App)' : 'EarthPower Dealer App (Coming Soon)'}</b>
+            <b>{activeTab === 'customer' ? 'EarthPower Battery (Customer App)' : 'EarthPower Dealer App'}</b>
           </nav>
         </div>
       </div>
@@ -94,8 +94,9 @@ export function AppView() {
                 onKeyDown={(e) => handleKeyDown(e, 'dealer')}
               >
                 <span className="ps-segmented-text">Dealer App</span>
-                <span className="ps-segmented-pill pill-dealer">
-                  Coming Soon
+                <span className="ps-segmented-pill pill-customer">
+                  <span className="ps-segmented-dot" />
+                  Available
                 </span>
               </button>
             </div>

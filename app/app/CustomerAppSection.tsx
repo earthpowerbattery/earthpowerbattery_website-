@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { APP_LINKS, SITE } from '@/lib/site'
+import AppPhone from '@/components/ep/AppPhone'
+import PlayBadge from '@/components/ep/PlayBadge'
 import { ScreenshotGallery } from './ScreenshotGallery'
 import { FaqAccordion } from './FaqAccordion'
 
@@ -28,31 +30,51 @@ const ShieldIcon = () => (
 export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?: React.CSSProperties } = {}) {
   return (
     <div id="panel-customer" role="tabpanel" aria-labelledby="tab-customer" hidden={hidden} style={style}>
-      {/* 2. Play Store App Header Section */}
-      <section className="ps-header-section">
+      {/* 2. App header: icon, Play badge, QR and a phone preview */}
+      <section className="ps-header-section ps-hero">
         <div className="wrap">
-          <div className="ps-header-grid">
-            {/* App Icon (Play Store Squircle) */}
-            <div className="ps-app-icon">
-              <Image
-                src="/app/app-icon.png"
-                alt="EarthPower Battery App Icon"
-                width={160}
-                height={160}
-                priority
-              />
-            </div>
-
-            {/* App Identity Details */}
-            <div className="ps-app-details">
-              <div className="ps-title-row">
-                <h1 className="ps-app-title">EarthPower Battery</h1>
-                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                  <span className="ps-dev-link">
-                    EarthPower
+          <div className="ps-hero-grid">
+            <div className="ps-hero-main">
+              <div className="ps-hero-id">
+                <div className="ps-app-icon">
+                  <Image src="/app/app-icon.png" alt="EarthPower Battery App Icon" width={160} height={160} priority />
+                </div>
+                <div className="ps-title-row">
+                  <span className="ps-avail">
+                    <i aria-hidden="true" /> Now on Google Play
                   </span>
-                  <span className="ps-dev-badge">
-                    <CheckIcon /> Official BMS Client
+                  <h1 className="ps-app-title">EarthPower Battery</h1>
+                  <div className="ps-dev-row">
+                    <span className="ps-dev-link">EarthPower</span>
+                    <span className="ps-dev-badge">
+                      <CheckIcon /> Official BMS Client
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="ps-hero-lead">
+                Live voltage, current, state of charge and cell health for your EarthPower LiFePO4 battery, straight from your phone over Bluetooth.
+              </p>
+
+              <div className="ps-get-row" id="download-qr">
+                <div className="ps-get-actions">
+                  <PlayBadge />
+                  <a
+                    className="ps-apk-link"
+                    href={APP_LINKS.directApk}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download="earthpower-customer.apk"
+                  >
+                    <DownloadIcon /> Or download the APK directly
+                  </a>
+                </div>
+                <div className="ps-qr-chip">
+                  <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Battery app on Google Play" width={96} height={96} priority />
+                  <span>
+                    <b>Scan to open</b>
+                    on Google Play
                   </span>
                 </div>
               </div>
@@ -64,83 +86,38 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
                 <span>Tools &amp; Utilities</span>
               </div>
 
-              {/* Play Store 4-Column Stat Summary Bar */}
               <div className="ps-stats-strip">
                 <div className="ps-stat-col">
-                  <div className="ps-stat-val">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true" style={{ flexShrink: 0 }}>
-                      <path d="M12 3v12M7 11l5 5 5-5M4 21h16" />
-                    </svg>
-                    v1.0.4
-                  </div>
-                  <span className="ps-stat-sub">Direct APK</span>
+                  <div className="ps-stat-val">v1.0.4</div>
+                  <span className="ps-stat-sub">Latest version</span>
                 </div>
-
                 <div className="ps-stat-col">
                   <div className="ps-stat-val">18 MB</div>
                   <span className="ps-stat-sub">Download size</span>
                 </div>
-
                 <div className="ps-stat-col">
-                  <div className="ps-stat-val">
-                    <span className="ps-age-box">3+</span>
-                  </div>
+                  <div className="ps-stat-val"><span className="ps-age-box">3+</span></div>
                   <span className="ps-stat-sub">Rated for 3+</span>
                 </div>
-
                 <div className="ps-stat-col">
                   <div className="ps-stat-val">BLE 4.2+</div>
                   <span className="ps-stat-sub">Bluetooth LE</span>
                 </div>
               </div>
 
-              {/* Action Button: Install APK */}
-              <div className="ps-actions-row">
-                <a
-                  className="btn-ps-install"
-                  href={APP_LINKS.directApk}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download="earthpower-customer.apk"
-                >
-                  <DownloadIcon />
-                  Install APK (18 MB)
-                </a>
-              </div>
-
-              {/* Security Reassurance */}
               <div className="ps-safety-tagline">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   <polyline points="9 12 11 14 15 10" />
                 </svg>
-                <span>Verified Safe · Signed by EarthPower · Zero Malware · 100% Ad-Free</span>
+                <span>Published by EarthPower · Contains no ads · Free to install</span>
               </div>
             </div>
 
-            {/* Official QR code — beside the app details so customers see it first */}
-            <aside className="ps-qr-box ps-qr-hero" id="download-qr" aria-label="Scan to download the app">
-              <div className="ps-qr-image">
-                <Image
-                  src="/app/qr-code.png"
-                  alt="Official EarthPower Battery APK Download QR Code"
-                  width={180}
-                  height={180}
-                  priority
-                />
-              </div>
-              <h3>Scan to download the app</h3>
-              <p>Point your phone camera at the code to download the EarthPower Battery APK directly.</p>
-              <a
-                href={APP_LINKS.directApk}
-                target="_blank"
-                rel="noopener noreferrer"
-                download="earthpower-customer.apk"
-                className="ps-qr-link"
-              >
-                Or install the APK directly
-              </a>
-            </aside>
+            <div className="ps-hero-visual">
+              <div className="app-showcase-glow" aria-hidden="true" />
+              <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Battery app live telemetry dashboard" />
+            </div>
           </div>
         </div>
       </section>
@@ -225,7 +202,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Distribution</span>
-              <span className="ps-meta-val">Direct APK &amp; QR Code</span>
+              <span className="ps-meta-val">Google Play &amp; direct APK</span>
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Offered by</span>
@@ -304,61 +281,84 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
         </div>
       </section>
 
-      {/* 7. 4-Step Sideload Installation Guide */}
+      {/* 7. Install guide: Google Play first, direct APK as the fallback */}
       <section className="ps-install-section">
         <div className="wrap">
           <div className="ps-section-header">
-            <h2 className="ps-section-title">How to install the APK</h2>
+            <h2 className="ps-section-title">Get the app</h2>
           </div>
 
-          <div className="ps-steps-grid">
-            <div className="ps-step-card">
-              <div className="ps-step-num">1</div>
-              <h3>Download APK</h3>
-              <p>
-                Tap the &quot;Download APK&quot; button above or scan the QR code to save <code>earthpower-customer.apk</code>.
-              </p>
-            </div>
-
-            <div className="ps-step-card">
-              <div className="ps-step-num">2</div>
-              <h3>Allow Installation</h3>
-              <p>
-                If Android prompts &quot;For your security, your phone is not allowed to install unknown apps&quot;, tap <strong>Settings</strong> and enable <strong>Allow from this source</strong>.
-              </p>
-            </div>
-
-            <div className="ps-step-card">
-              <div className="ps-step-num">3</div>
-              <h3>Install Package</h3>
-              <p>
-                Tap the downloaded file in your notification drawer or Downloads folder, then select <strong>Install</strong> and <strong>Open</strong>.
-              </p>
-            </div>
-
-            <div className="ps-step-card">
-              <div className="ps-step-num">4</div>
-              <h3>Pair Your Battery</h3>
-              <p>
-                Turn on Bluetooth on your phone, bring it near your EarthPower battery pack, and tap your battery to begin live monitoring.
-              </p>
-            </div>
-          </div>
-
-          {/* Sideload Security Notice */}
-          <div className="ps-notice-box">
-            <svg className="ps-notice-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+          <div className="ps-get-card">
             <div>
-              <h4>Why does Android display &quot;File might be harmful&quot;?</h4>
-              <p>
-                Android shows this standard security alert for any application package downloaded through a web browser instead of an app store. The EarthPower Battery APK is 100% genuine, signed by EarthPower, virus-free, and contains zero adware or telemetry tracking.
-              </p>
+              <h3>Install from Google Play</h3>
+              <p>The easiest way to install and keep the app up to date. Open the listing on your Android phone and tap Install.</p>
+              <ol className="ps-play-steps">
+                <li>Open Google Play on your phone, or tap the button below.</li>
+                <li>Tap <strong>Install</strong> and wait for it to finish.</li>
+                <li>Turn on Bluetooth, bring your phone near the battery, and tap it to start live monitoring.</li>
+              </ol>
+              <PlayBadge />
+            </div>
+            <div className="ps-get-qr">
+              <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Battery app on Google Play" width={168} height={168} />
+              <span>Scan with your phone camera</span>
             </div>
           </div>
+
+          <details className="ps-apk-details">
+            <summary>
+              <span>Can&apos;t use Google Play? Install the APK directly</span>
+              <span className="ps-apk-chev" aria-hidden="true" />
+            </summary>
+
+            <div className="ps-steps-grid">
+              <div className="ps-step-card">
+                <div className="ps-step-num">1</div>
+                <h3>Download APK</h3>
+                <p>
+                  <a className="ps-apk-inline" href={APP_LINKS.directApk} target="_blank" rel="noopener noreferrer" download="earthpower-customer.apk">Download <code>earthpower-customer.apk</code></a> (18 MB) to your phone.
+                </p>
+              </div>
+
+              <div className="ps-step-card">
+                <div className="ps-step-num">2</div>
+                <h3>Allow Installation</h3>
+                <p>
+                  If Android prompts &quot;For your security, your phone is not allowed to install unknown apps&quot;, tap <strong>Settings</strong> and enable <strong>Allow from this source</strong>.
+                </p>
+              </div>
+
+              <div className="ps-step-card">
+                <div className="ps-step-num">3</div>
+                <h3>Install Package</h3>
+                <p>
+                  Tap the downloaded file in your notification drawer or Downloads folder, then select <strong>Install</strong> and <strong>Open</strong>.
+                </p>
+              </div>
+
+              <div className="ps-step-card">
+                <div className="ps-step-num">4</div>
+                <h3>Pair Your Battery</h3>
+                <p>
+                  Turn on Bluetooth on your phone, bring it near your EarthPower battery pack, and tap your battery to begin live monitoring.
+                </p>
+              </div>
+            </div>
+
+            <div className="ps-notice-box">
+              <svg className="ps-notice-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <div>
+                <h4>Why does Android display &quot;File might be harmful&quot;?</h4>
+                <p>
+                  Android shows this standard security alert for any application package downloaded through a web browser instead of an app store. The EarthPower Battery APK is signed by EarthPower and contains no adware or telemetry tracking. Installing from Google Play avoids this prompt.
+                </p>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 

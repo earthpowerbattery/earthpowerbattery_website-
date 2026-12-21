@@ -63,7 +63,7 @@ export const DEALER_BENEFITS = [
   },
   {
     t: 'A Dealer App for daily operations',
-    d: 'Coming soon: register batteries and customers at the point of sale by scanning the serial and BMS QR codes, work offline with automatic sync, confirm incoming shipments and report missing or damaged stock, and receive shipment, warranty-approval and policy notifications.',
+    d: 'Now on Google Play: register batteries and customers at the point of sale by scanning the serial and BMS QR codes, work offline with automatic sync, confirm incoming shipments and report missing or damaged stock, and receive shipment, warranty-approval and policy notifications.',
     i: 'M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 19a2 2 0 100-4 2 2 0 000 4z M17 19a2 2 0 100-4 2 2 0 000 4z',
   },
   {

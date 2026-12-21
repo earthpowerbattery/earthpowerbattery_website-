@@ -9,7 +9,7 @@ import { NAV, SITE } from '@/lib/site'
 const isActive = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(href + '/')
 
-/** The contact strip items. Rendered twice so the phone ticker can loop without a gap. */
+/** The contact strip items. Rendered twice so the ticker can loop without a gap. */
 function ContactItems({ copy = false }: { copy?: boolean }) {
   const tab = copy ? -1 : undefined
   return (
@@ -26,6 +26,10 @@ function ContactItems({ copy = false }: { copy?: boolean }) {
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
         <span className="addr-full">{SITE.address}</span>
         <span className="addr-short">{SITE.addressShort}</span>
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        {SITE.hours}
       </span>
     </div>
   )
@@ -83,7 +87,6 @@ export default function Header() {
             <ContactItems />
             <ContactItems copy />
           </div>
-          <div className="r"><span>{SITE.hours}</span></div>
         </div>
       </div>
 

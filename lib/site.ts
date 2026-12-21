@@ -30,6 +30,12 @@ export const APP_LINKS = {
   dealer: '',
   directApk: 'https://pub-cc0109618c354dc782a659bd3b0589bb.r2.dev/earthpower-customer.apk',
   packageId: 'com.earthpowerbattery.customer_app',
+  /** Google Play listing for the customer app. */
+  playStore: 'https://play.google.com/store/apps/details?id=com.earthpowerbattery.customer_app',
+  playStoreQr: '/app/qr-play-store.png',
+  /** Google Play listing for the dealer app. */
+  dealerPlayStore: 'https://play.google.com/store/apps/details?id=com.earthpowerbattery.dealer_app',
+  dealerPlayStoreQr: '/app/qr-play-store-dealer.png',
 } as const
 
 export const NAV = [

@@ -9,8 +9,8 @@ interface FaqItem {
 
 const DEALER_FAQS: FaqItem[] = [
   {
-    q: 'When will the EarthPower Dealer App be officially available for download?',
-    a: 'The EarthPower Dealer App is currently in active engineering and internal certification. Official signed APK packages and enterprise MDM enrollment will be released directly to authorized network partners upon deployment.',
+    q: 'Where can I download the EarthPower Dealer App?',
+    a: 'The EarthPower Dealer App is available on Google Play. Search for "EarthPower Dealer App", or scan the QR code on this page with your phone camera. You will need the dealer credentials issued by EarthPower to sign in.',
   },
   {
     q: 'Who is eligible to access and use the EarthPower Dealer App?',

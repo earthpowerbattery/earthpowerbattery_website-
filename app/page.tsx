@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Hero3D from '@/components/ep/Hero3D'
 import { APP_LINKS, BESS_CATALOGUE } from '@/lib/site'
 import AppPhone from '@/components/ep/AppPhone'
+import PlayBadge from '@/components/ep/PlayBadge'
 import { Arrow, Reveal, SectionHead } from '@/components/ep/ui'
 import { PRODUCTS, STATS } from '@/data/products'
 import { ADV, APP_FEATURES, WHY3 } from '@/data/content'
@@ -47,22 +48,14 @@ export default function HomePage() {
       <section className="qr-strip dark" id="get-the-app" aria-label="Download the EarthPower app">
         <div className="wrap">
           <div className="qr-strip-in">
-            <Image src="/app/qr-code.png" alt="Scan to download the EarthPower Battery app" width={132} height={132} priority />
+            <Image src={APP_LINKS.playStoreQr} alt="Scan to get the EarthPower Battery app on Google Play" width={132} height={132} priority />
             <div className="qr-strip-copy">
               <div className="eyebrow">EarthPower Battery app</div>
-              <h2>Scan the QR code to download the app</h2>
-              <p>Point your phone camera at the code to get the EarthPower Battery Android app — live battery monitoring over Bluetooth.</p>
+              <h2>Now available on Google Play</h2>
+              <p>Scan the QR code or tap the button to get the EarthPower Battery Android app: live battery monitoring over Bluetooth.</p>
             </div>
             <div className="qr-strip-cta">
-              <a
-                href={APP_LINKS.directApk}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-                download="earthpower-customer.apk"
-              >
-                Download APK
-              </a>
+              <PlayBadge />
               <Link href="/app" className="btn btn-outline">App details <Arrow /></Link>
             </div>
           </div>
@@ -174,18 +167,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="cta-row" style={{ marginTop: 32 }}>
-                <a
-                  href="https://pub-cc0109618c354dc782a659bd3b0589bb.r2.dev/earthpower-customer.apk"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary"
-                  download="earthpower-customer.apk"
-                >
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M12 3v12M7 11l5 5 5-5M4 21h16" />
-                  </svg>
-                  Download APK (v1.0.4)
-                </a>
+                <PlayBadge />
                 <Link href="/app" className="btn btn-outline dark">
                   Explore App Listing <Arrow />
                 </Link>

@@ -1,15 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { SITE } from '@/lib/site'
+import { APP_LINKS, SITE } from '@/lib/site'
+import AppPhone from '@/components/ep/AppPhone'
+import PlayBadge from '@/components/ep/PlayBadge'
 import { DealerScreenshotGallery } from './DealerScreenshotGallery'
 import { DealerFaqAccordion } from './DealerFaqAccordion'
-
-// Download APK Icon
-const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
-    <path d="M12 3v12M7 11l5 5 5-5M4 21h16" />
-  </svg>
-)
 
 // Checkmark Icon
 const CheckIcon = () => (
@@ -36,38 +31,48 @@ const LockIcon = () => (
 export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: React.CSSProperties } = {}) {
   return (
     <div id="panel-dealer" role="tabpanel" aria-labelledby="tab-dealer" hidden={hidden} style={style}>
-      {/* 2. Play Store App Header Section (Dealer Mirror) */}
-      <section className="ps-header-section">
+      {/* 2. App header: icon, Play badge and QR */}
+      <section className="ps-header-section ps-hero">
         <div className="wrap">
-          <div className="ps-header-grid">
-            {/* App Icon (Play Store Squircle with Dealer Tag) */}
-            <div className="ps-app-icon ps-dealer-icon">
-              <div className="ps-dealer-icon-wrapper">
-                <Image
-                  src="/app/app-icon.png"
-                  alt="EarthPower Dealer App Icon"
-                  width={160}
-                  height={160}
-                  priority
-                />
-                <span className="ps-dealer-tag">DEALER</span>
+          <div className="ps-hero-grid">
+            <div className="ps-hero-main">
+              <div className="ps-hero-id">
+                <div className="ps-app-icon ps-dealer-icon">
+                  <div className="ps-dealer-icon-wrapper">
+                    <Image src="/app/app-icon.png" alt="EarthPower Dealer App Icon" width={160} height={160} priority />
+                    <span className="ps-dealer-tag">DEALER</span>
+                  </div>
+                </div>
+                <div className="ps-title-row">
+                  <span className="ps-avail">
+                    <i aria-hidden="true" /> Now on Google Play
+                  </span>
+                  <h1 className="ps-app-title">EarthPower Dealer App</h1>
+                  <div className="ps-dev-row">
+                    <span className="ps-dev-link">EarthPower</span>
+                    <span className="ps-dev-badge">
+                      <CheckIcon /> Authorized Partner Portal
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* App Identity Details */}
-            <div className="ps-app-details">
-              <div className="ps-title-row">
-                <h1 className="ps-app-title">EarthPower Dealer App</h1>
-                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                  <span className="ps-dev-link">
-                    EarthPower
+              <p className="ps-hero-lead">
+                Register batteries and customers at the point of sale, work offline with automatic sync, and confirm incoming shipments, all from your phone.
+              </p>
+
+              <div className="ps-get-row" id="dealer-download-qr">
+                <div className="ps-get-actions">
+                  <PlayBadge href={APP_LINKS.dealerPlayStore} label="Get EarthPower Dealer App on Google Play" />
+                  <span className="ps-apk-note">
+                    <LockIcon /> Sign-in needs dealer credentials issued by EarthPower
                   </span>
-                  <span className="ps-dev-badge" style={{ background: 'rgba(1, 135, 95, 0.12)', color: '#01875f' }}>
-                    <CheckIcon /> Authorized Partner Portal
-                  </span>
-                  <span className="ps-coming-soon-badge">
-                    <span className="ps-pulse-dot" />
-                    Coming Soon
+                </div>
+                <div className="ps-qr-chip">
+                  <Image src={APP_LINKS.dealerPlayStoreQr} alt="QR code for the EarthPower Dealer App on Google Play" width={96} height={96} priority />
+                  <span>
+                    <b>Scan to open</b>
+                    on Google Play
                   </span>
                 </div>
               </div>
@@ -79,56 +84,37 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
                 <span>B2B Logistics</span>
               </div>
 
-              {/* Play Store 4-Column Stat Summary Bar */}
               <div className="ps-stats-strip">
                 <div className="ps-stat-col">
-                  <div className="ps-stat-val">
-                    <span className="ps-status-pill">Coming Soon</span>
-                  </div>
-                  <span className="ps-stat-sub">Release Status</span>
-                </div>
-
-                <div className="ps-stat-col">
                   <div className="ps-stat-val">Dealers &amp; Techs</div>
-                  <span className="ps-stat-sub">Target Users</span>
+                  <span className="ps-stat-sub">Who it&apos;s for</span>
                 </div>
-
                 <div className="ps-stat-col">
-                  <div className="ps-stat-val">
-                    <span className="ps-age-box">B2B</span>
-                  </div>
-                  <span className="ps-stat-sub">Access Tier</span>
+                  <div className="ps-stat-val"><span className="ps-age-box">B2B</span></div>
+                  <span className="ps-stat-sub">Access tier</span>
                 </div>
-
                 <div className="ps-stat-col">
-                  <div className="ps-stat-val">~35 MB</div>
-                  <span className="ps-stat-sub">Target Size</span>
+                  <div className="ps-stat-val">Offline</div>
+                  <span className="ps-stat-sub">Syncs when online</span>
+                </div>
+                <div className="ps-stat-col">
+                  <div className="ps-stat-val">Android 8.0+</div>
+                  <span className="ps-stat-sub">Requires</span>
                 </div>
               </div>
 
-              {/* Action Buttons: Coming Soon State */}
-              <div className="ps-actions-row">
-                <button
-                  type="button"
-                  className="btn-ps-install btn-ps-disabled"
-                  disabled
-                  aria-disabled="true"
-                  title="Official APK will be released upon dealer portal deployment"
-                  style={{ background: '#f1f3f4', color: '#70757a', cursor: 'not-allowed', boxShadow: 'none' }}
-                >
-                  <LockIcon />
-                  Release Coming Soon
-                </button>
-              </div>
-
-              {/* Security Reassurance */}
               <div className="ps-safety-tagline">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   <polyline points="9 12 11 14 15 10" />
                 </svg>
-                <span>Verified Enterprise Software · Cryptographically Signed · Dedicated Partner Access</span>
+                <span>Published by EarthPower · Dedicated partner access</span>
               </div>
+            </div>
+
+            <div className="ps-hero-visual">
+              <div className="app-showcase-glow" aria-hidden="true" />
+              <AppPhone src="/app/dealer-registrations.jpg" alt="EarthPower Dealer App: My registrations screen" />
             </div>
           </div>
         </div>
@@ -204,14 +190,14 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
             <span className="ps-topic-pill">#Offline Sync</span>
             <span className="ps-topic-pill">#Shipment Tracking</span>
             <span className="ps-topic-pill">#Warranty Management</span>
-            <span className="ps-topic-pill">#Coming Soon</span>
+            <span className="ps-topic-pill">#Google Play</span>
           </div>
 
           {/* Play Store Metadata Strip */}
           <div className="ps-meta-strip">
             <div className="ps-meta-item">
               <span className="ps-meta-label">Status</span>
-              <span className="ps-meta-val" style={{ color: '#01875f', fontWeight: 600 }}>Coming Soon (In Development)</span>
+              <span className="ps-meta-val" style={{ color: '#01875f', fontWeight: 600 }}>Available on Google Play</span>
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Requires Android</span>
@@ -219,7 +205,7 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Distribution</span>
-              <span className="ps-meta-val">Direct Signed APK &amp; MDM</span>
+              <span className="ps-meta-val">Google Play</span>
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Offered by</span>
@@ -298,58 +284,28 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
         </div>
       </section>
 
-      {/* 6. Direct APK Download & Official QR Code Card (Coming Soon State) */}
-      <section className="wrap" id="dealer-download-qr">
-        <div className="ps-download-card">
-          <div className="ps-download-info">
-            <h2>Download EarthPower Dealer App</h2>
-            <p>
-              The official signed Dealer APK is currently in final testing. Once released, authorized partners will be able to download the package directly or enroll via enterprise MDM.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
-              <button
-                type="button"
-                className="btn-ps-install"
-                disabled
-                style={{ background: '#f1f3f4', color: '#70757a', cursor: 'not-allowed', boxShadow: 'none' }}
-              >
-                <DownloadIcon />
-                Download Available Upon Release
-              </button>
-              <span style={{ fontSize: '0.84rem', color: '#01875f', fontFamily: 'var(--f-m)', fontWeight: 600 }}>
-                Coming Soon · Target Size ~35 MB
-              </span>
-            </div>
-          </div>
-
-          {/* Official QR Code Container (Coming Soon Placeholder) */}
-          <div className="ps-qr-box">
-            <div className="ps-qr-image dealer-qr-placeholder-frame">
-              <div className="dealer-qr-placeholder-inner">
-                <div className="dealer-qr-icon-circle">
-                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                  </svg>
-                </div>
-                <span className="dealer-qr-coming-soon-tag">COMING SOON</span>
-              </div>
-            </div>
-            <h3>Scan to download the app</h3>
-            <p>
-              The download QR code will be activated upon general dealer rollout across India.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. 4-Step Sideload Installation Guide (Dealer Mirror) */}
+      {/* 6. Get the app, then onboard */}
       <section className="ps-install-section">
         <div className="wrap">
           <div className="ps-section-header">
-            <h2 className="ps-section-title">How to install &amp; onboard on Android</h2>
+            <h2 className="ps-section-title">Get the app &amp; onboard</h2>
+          </div>
+
+          <div className="ps-get-card">
+            <div>
+              <h3>Install from Google Play</h3>
+              <p>Open the listing on your Android phone and tap Install. You will need the dealer credentials issued to you by EarthPower to sign in.</p>
+              <ol className="ps-play-steps">
+                <li>Open Google Play on your phone, or tap the button below.</li>
+                <li>Tap <strong>Install</strong> and wait for it to finish.</li>
+                <li>Sign in with your dealer credentials and set a new password.</li>
+              </ol>
+              <PlayBadge href={APP_LINKS.dealerPlayStore} label="Get EarthPower Dealer App on Google Play" />
+            </div>
+            <div className="ps-get-qr">
+              <Image src={APP_LINKS.dealerPlayStoreQr} alt="QR code for the EarthPower Dealer App on Google Play" width={168} height={168} />
+              <span>Scan with your phone camera</span>
+            </div>
           </div>
 
           <div className="ps-steps-grid">
@@ -363,9 +319,9 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
 
             <div className="ps-step-card">
               <div className="ps-step-num">2</div>
-              <h3>Download Package</h3>
+              <h3>Install the App</h3>
               <p>
-                Download the official signed Dealer APK once released, or enroll through enterprise partner MDM.
+                Download the EarthPower Dealer App from Google Play on the Android phone your store or team will use.
               </p>
             </div>
 
@@ -386,7 +342,6 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
             </div>
           </div>
 
-          {/* Enterprise Package Notice */}
           <div className="ps-notice-box">
             <svg className="ps-notice-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ flexShrink: 0 }}>
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -394,9 +349,9 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
             <div>
-              <h4>Official Enterprise Package Notice</h4>
+              <h4>Don&apos;t have dealer credentials yet?</h4>
               <p>
-                The EarthPower Dealer App package is cryptographically signed by EarthPower Energy Systems and distributed exclusively to verified franchise partners, retail store managers, and certified technicians.
+                The app is for verified EarthPower franchise partners, retail store managers, and certified technicians. If you would like to become a dealer, <Link href="/dealer#become-a-dealer" style={{ color: '#01875f', fontWeight: 600, textDecoration: 'underline' }}>send a dealer enquiry</Link> and our team will get in touch.
               </p>
             </div>
           </div>

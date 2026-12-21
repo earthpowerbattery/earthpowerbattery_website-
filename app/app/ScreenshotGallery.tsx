@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 
-interface ScreenshotItem {
+export interface ScreenshotItem {
   id: string
   src: string
   title: string
@@ -13,7 +13,7 @@ interface ScreenshotItem {
   badge: string
 }
 
-const SCREENSHOTS: ScreenshotItem[] = [
+export const CUSTOMER_SCREENSHOTS: ScreenshotItem[] = [
   {
     id: 'home-dark',
     src: '/app/screenshot-home-dark.jpg',
@@ -56,7 +56,16 @@ const SCREENSHOTS: ScreenshotItem[] = [
   },
 ]
 
-export function ScreenshotGallery() {
+export function ScreenshotGallery({
+  items = CUSTOMER_SCREENSHOTS,
+  id = 'screenshots',
+  ariaLabel = 'App screenshot gallery',
+}: {
+  items?: ScreenshotItem[]
+  id?: string
+  ariaLabel?: string
+} = {}) {
+  const SCREENSHOTS = items
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIdx, setActiveIdx] = useState<number | null>(null)
   const [mounted, setMounted] = useState(false)
@@ -132,7 +141,7 @@ export function ScreenshotGallery() {
   }
 
   return (
-    <div className="ps-gallery-section" id="screenshots">
+    <div className="ps-gallery-section" id={id}>
       <div className="ps-gallery-head">
         <div>
           <h2>Phone Screenshots</h2>
@@ -164,7 +173,7 @@ export function ScreenshotGallery() {
         </div>
       </div>
 
-      <div className="ps-gallery-track" ref={trackRef} tabIndex={0} role="region" aria-label="App screenshot gallery">
+      <div className="ps-gallery-track" ref={trackRef} tabIndex={0} role="region" aria-label={ariaLabel}>
         {SCREENSHOTS.map((item, idx) => (
           <article
             key={item.id}
