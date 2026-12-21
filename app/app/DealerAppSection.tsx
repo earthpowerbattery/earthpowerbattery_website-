@@ -40,7 +40,6 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
                 <div className="ps-app-icon ps-dealer-icon">
                   <div className="ps-dealer-icon-wrapper">
                     <Image src="/app/app-icon.png" alt="EarthPower Dealer App Icon" width={160} height={160} priority />
-                    <span className="ps-dealer-tag">DEALER</span>
                   </div>
                 </div>
                 <div className="ps-title-row">
