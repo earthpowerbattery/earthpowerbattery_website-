@@ -9,16 +9,16 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
-    q: 'How does the EarthPower Battery app connect to my battery pack?',
+    q: 'How does the EarthPower Customer app connect to my battery pack?',
     a: 'The app pairs directly over Bluetooth Low Energy (BLE 4.2+) with the on-board Battery Management System (BMS) integrated inside your EarthPower LiFePO4 battery pack.',
   },
   {
     q: 'Which BMS architectures and protocols are supported?',
-    a: 'EarthPower Battery natively supports both JK BMS and JBD BMS Bluetooth architectures, as well as EarthPower proprietary BMS controllers. The application auto-detects the hardware upon Bluetooth handshake and configures parameter decoding automatically.',
+    a: 'EarthPower Customer natively supports both JK BMS and JBD BMS Bluetooth architectures, as well as EarthPower proprietary BMS controllers. The application auto-detects the hardware upon Bluetooth handshake and configures parameter decoding automatically.',
   },
   {
     q: 'Why does Android request Location permission during setup?',
-    a: 'Under standard Android OS security specifications (Android 6.0 through Android 11), scanning for nearby Bluetooth Low Energy devices requires the ACCESS_FINE_LOCATION or ACCESS_COARSE_LOCATION permission. On Android 12+, Android uses the newer BLUETOOTH_SCAN permission. EarthPower Battery strictly does NOT record, track, or share your GPS coordinates.',
+    a: 'Under standard Android OS security specifications (Android 6.0 through Android 11), scanning for nearby Bluetooth Low Energy devices requires the ACCESS_FINE_LOCATION or ACCESS_COARSE_LOCATION permission. On Android 12+, Android uses the newer BLUETOOTH_SCAN permission. EarthPower Customer strictly does NOT record, track, or share your GPS coordinates.',
   },
   {
     q: 'What should I do if the app does not discover my battery during pairing?',

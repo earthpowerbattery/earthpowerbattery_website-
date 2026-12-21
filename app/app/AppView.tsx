@@ -50,7 +50,7 @@ export function AppView() {
             <span>/</span>
             <Link href="/technology">Technology</Link>
             <span>/</span>
-            <b>{activeTab === 'customer' ? 'EarthPower Battery (Customer App)' : 'EarthPower Dealer App'}</b>
+            <b>{activeTab === 'customer' ? 'EarthPower Customer' : 'EarthPower Dealer'}</b>
           </nav>
         </div>
       </div>

@@ -37,13 +37,13 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
             <div className="ps-hero-main">
               <div className="ps-hero-id">
                 <div className="ps-app-icon">
-                  <Image src="/app/app-icon.png" alt="EarthPower Battery App Icon" width={160} height={160} priority />
+                  <Image src="/app/app-icon.png" alt="EarthPower Customer App Icon" width={160} height={160} priority />
                 </div>
                 <div className="ps-title-row">
                   <span className="ps-avail">
                     <i aria-hidden="true" /> Now on Google Play
                   </span>
-                  <h1 className="ps-app-title">EarthPower Battery</h1>
+                  <h1 className="ps-app-title">EarthPower Customer</h1>
                   <div className="ps-dev-row">
                     <span className="ps-dev-link">EarthPower</span>
                     <span className="ps-dev-badge">
@@ -71,7 +71,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
                   </a>
                 </div>
                 <div className="ps-qr-chip">
-                  <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Battery app on Google Play" width={96} height={96} priority />
+                  <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Customer app on Google Play" width={96} height={96} priority />
                   <span>
                     <b>Scan to open</b>
                     on Google Play
@@ -116,7 +116,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
 
             <div className="ps-hero-visual">
               <div className="app-showcase-glow" aria-hidden="true" />
-              <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Battery app live telemetry dashboard" />
+              <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Customer app live telemetry dashboard" />
             </div>
           </div>
         </div>
@@ -147,10 +147,10 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
 
           <div className="ps-about-body">
             <p>
-              The <strong>EarthPower Battery</strong> mobile application pairs directly over <strong>Bluetooth Low Energy (BLE 4.2+)</strong> with the on-board Battery Management System inside your EarthPower LiFePO4 battery pack. It provides real-time telemetry, individual cell diagnostics, safety alarms, and customer support access.
+              The <strong>EarthPower Customer</strong> mobile application pairs directly over <strong>Bluetooth Low Energy (BLE 4.2+)</strong> with the on-board Battery Management System inside your EarthPower LiFePO4 battery pack. It provides real-time telemetry, individual cell diagnostics, safety alarms, and customer support access.
             </p>
             <p>
-              Whether tracking a 48V home inverter battery, managing an electric vehicle pack, or monitoring a solar energy storage rack, EarthPower Battery delivers precision visibility over your pack&apos;s health and operating parameters.
+              Whether tracking a 48V home inverter battery, managing an electric vehicle pack, or monitoring a solar energy storage rack, EarthPower Customer delivers precision visibility over your pack&apos;s health and operating parameters.
             </p>
 
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#202124', marginTop: 12, marginBottom: 4 }}>
@@ -206,7 +206,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Offered by</span>
-              <span className="ps-meta-val">EarthPower Battery</span>
+              <span className="ps-meta-val">Earth Power</span>
             </div>
           </div>
         </div>
@@ -300,7 +300,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
               <PlayBadge />
             </div>
             <div className="ps-get-qr">
-              <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Battery app on Google Play" width={168} height={168} />
+              <Image src={APP_LINKS.playStoreQr} alt="QR code for the EarthPower Customer app on Google Play" width={168} height={168} />
               <span>Scan with your phone camera</span>
             </div>
           </div>
@@ -354,7 +354,7 @@ export function CustomerAppSection({ hidden, style }: { hidden?: boolean; style?
               <div>
                 <h4>Why does Android display &quot;File might be harmful&quot;?</h4>
                 <p>
-                  Android shows this standard security alert for any application package downloaded through a web browser instead of an app store. The EarthPower Battery APK is signed by EarthPower and contains no adware or telemetry tracking. Installing from Google Play avoids this prompt.
+                  Android shows this standard security alert for any application package downloaded through a web browser instead of an app store. The EarthPower Customer APK is signed by EarthPower and contains no adware or telemetry tracking. Installing from Google Play avoids this prompt.
                 </p>
               </div>
             </div>

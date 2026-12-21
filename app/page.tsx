@@ -49,14 +49,14 @@ export default function HomePage() {
         <div className="wrap">
           <div className="qr-strip-head">
             <div>
-              <div className="eyebrow">EarthPower Battery apps</div>
+              <div className="eyebrow">EarthPower apps</div>
               <h2>Now available on Google Play</h2>
             </div>
             <Link href="/app" className="btn btn-outline">App details <Arrow /></Link>
           </div>
           <div className="qr-strip-grid">
             <div className="qr-card">
-              <Image src={APP_LINKS.playStoreQr} alt="Scan to get the EarthPower Battery customer app on Google Play" width={132} height={132} priority />
+              <Image src={APP_LINKS.playStoreQr} alt="Scan to get the EarthPower Customer app on Google Play" width={132} height={132} priority />
               <div className="qr-card-copy">
                 <h3>Customer app</h3>
                 <p>Live battery monitoring over Bluetooth, warranty and support.</p>
@@ -64,7 +64,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="qr-card">
-              <Image src={APP_LINKS.dealerPlayStoreQr} alt="Scan to get the EarthPower Battery dealer app on Google Play" width={132} height={132} priority />
+              <Image src={APP_LINKS.dealerPlayStoreQr} alt="Scan to get the EarthPower Dealer app on Google Play" width={132} height={132} priority />
               <div className="qr-card-copy">
                 <h3>Dealer app</h3>
                 <p>Register sales, track shipments and manage customer registrations.</p>
@@ -172,7 +172,7 @@ export default function HomePage() {
                 Monitor every battery, <span className="hl">over Bluetooth.</span>
               </h2>
               <p className="lead">
-                Each EarthPower LiFePO4 battery includes a Bluetooth-enabled BMS that pairs with the EarthPower Battery mobile app for live telemetry of voltage, current, state of charge, individual cell voltages, and thermal safety alarms.
+                Each EarthPower LiFePO4 battery includes a Bluetooth-enabled BMS that pairs with the EarthPower Customer mobile app for live telemetry of voltage, current, state of charge, individual cell voltages, and thermal safety alarms.
               </p>
               <ul className="chk">
                 {APP_FEATURES.map((f) => (
@@ -180,7 +180,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="cta-row" style={{ marginTop: 32 }}>
-                <PlayBadge label="Get EarthPower Battery customer app on Google Play" />
+                <PlayBadge label="Get EarthPower Customer app on Google Play" />
                 <PlayBadge href={APP_LINKS.dealerPlayStore} label="Get EarthPower Dealer App on Google Play" />
                 <Link href="/app" className="btn btn-outline dark">
                   Explore App Listing <Arrow />
@@ -190,7 +190,7 @@ export default function HomePage() {
 
             <Reveal className="app-showcase-wrap">
               <div className="app-showcase-glow" />
-              <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Battery App Live Telemetry Dashboard" />
+              <AppPhone src="/app/screenshot-home-dark.jpg" alt="EarthPower Customer App Live Telemetry Dashboard" />
             </Reveal>
           </div>
         </div>

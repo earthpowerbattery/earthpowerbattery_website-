@@ -209,7 +209,7 @@ export function DealerAppSection({ hidden, style }: { hidden?: boolean; style?: 
             </div>
             <div className="ps-meta-item">
               <span className="ps-meta-label">Offered by</span>
-              <span className="ps-meta-val">EarthPower Battery</span>
+              <span className="ps-meta-val">Earth Power</span>
             </div>
           </div>
         </div>

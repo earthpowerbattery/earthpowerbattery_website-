@@ -151,7 +151,7 @@ export const APP_PRIVACY_POLICY: PolicySection[] = [
     n: "01",
     h: "Introduction",
     body: [
-      "This App Privacy Policy explains how EarthPower collects, uses, processes, stores, and protects information when you use the EarthPower Battery mobile application (“App”).",
+      "This App Privacy Policy explains how EarthPower collects, uses, processes, stores, and protects information when you use the EarthPower Customer mobile application (“App”).",
       "The App provides battery connectivity and monitoring, battery registration, supported diagnostics, trip-related features, and customer support functionality. Information processed may vary depending on your device, connected battery/BMS, permissions, and features used.",
     ],
   },

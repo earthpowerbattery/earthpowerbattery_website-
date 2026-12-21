@@ -4,7 +4,7 @@ import { APP_LINKS } from '@/lib/site'
 export default function PlayBadge({
   className = '',
   href = APP_LINKS.playStore,
-  label = 'Get EarthPower Battery on Google Play',
+  label = 'Get EarthPower Customer on Google Play',
 }: {
   className?: string
   href?: string
